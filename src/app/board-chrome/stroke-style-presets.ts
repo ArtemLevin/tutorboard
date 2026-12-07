@@ -4,7 +4,7 @@ const presetStrokeWidths: Readonly<Partial<Record<StrokeStyle, number>>> = {
   marker: 10,
   "oil-paint": 18,
   thick: 6,
-  thin: 2,
+  thin: 1,
 };
 
 export function strokeStyleSelectionPatch(
