@@ -30,10 +30,11 @@ RUN npm run build \
       "{\"version\":\"${BUILD_VERSION}\",\"revision\":\"${BUILD_REVISION}\"}" \
       > dist/build.json
 
-FROM nginxinc/nginx-unprivileged:1.30.6-alpine3.24@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
+FROM ghcr.io/nginx/nginx-unprivileged:1.30.7-alpine3.24@sha256:0c53a1f2890c3526bfd201440f0fd3970e5b78f80630f58284aad0d34b5ec7bd
 
 USER root
-RUN apk upgrade --no-cache
+RUN apk upgrade --no-cache \
+    && test "$(apk version -t "$(apk info -v nginx | sed -n 's/^nginx-//p' | head -n 1)" 1.30.7-r0)" != '<'
 
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
