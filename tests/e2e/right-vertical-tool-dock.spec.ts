@@ -14,9 +14,7 @@ for (const viewport of [
   { width: 760, height: 390 },
   { width: 320, height: 320 },
 ]) {
-  test(`@smoke right vertical dock fits ${viewport.width}x${viewport.height}`, async ({
-    page,
-  }) => {
+  test(`@smoke dock ${viewport.width}x${viewport.height}`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto("/");
     const toggle = page.getByRole("button", {
