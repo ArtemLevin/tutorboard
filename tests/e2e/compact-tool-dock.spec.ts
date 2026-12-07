@@ -146,7 +146,15 @@ test("@smoke keeps the desktop tool chooser compact and fully functional", async
   const toolbarBox = await toolbar.boundingBox();
   expect(toolbarBox).not.toBeNull();
   if (toolbarBox === null) throw new Error("Tool dock has no bounds.");
-  expect(toolbarBox.height).toBeLessThanOrEqual(52);
+  const viewport = page.viewportSize();
+  if (viewport === null) throw new Error("Viewport is unavailable.");
+  expect(toolbarBox.width).toBeLessThanOrEqual(62);
+  expect(toolbarBox.height).toBeGreaterThan(toolbarBox.width);
+  expect(toolbarBox.y).toBeGreaterThanOrEqual(0);
+  expect(viewport.width - toolbarBox.x - toolbarBox.width).toBeLessThanOrEqual(
+    16,
+  );
+  expect(toolbarBox.y + toolbarBox.height).toBeLessThan(viewport.height);
 
   const drawing = page.getByRole("button", { name: "Рисование" });
   const buttonBox = await drawing.boundingBox();

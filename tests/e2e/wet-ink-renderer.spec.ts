@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
+import { revealBoardToolDock } from "./board-tool-dock.js";
+
 async function stagePoint(page: Page, x: number, y: number) {
   const bounds = await page.getByTestId("board-stage").boundingBox();
   expect(bounds).not.toBeNull();
@@ -149,6 +151,8 @@ test("@smoke keeps wavy style through wet ink and final pen materialization", as
 
   await expect(stage).toHaveAttribute("data-wet-ink-active", "false");
   await expect(page.getByTestId("object-count")).toHaveText("1 объекта");
+  await expect(stage).toHaveAttribute("data-wet-ink-stroke-style", "wavy");
+  await revealBoardToolDock(page);
   await expect(styleTrigger).toHaveAttribute("aria-label", /Волнистая/);
 });
 
