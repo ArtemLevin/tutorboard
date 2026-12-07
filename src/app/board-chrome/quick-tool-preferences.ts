@@ -69,8 +69,8 @@ function defaultPenPresets(): PenPresetSet {
   const pen = defaultDrawingToolStyle("drawing.pen");
   return [
     pen,
-    { ...pen, stroke: "#2563eb", strokeWidth: 6 },
-    { ...pen, stroke: "#d97706", strokeWidth: 2 },
+    { ...pen, stroke: "#2563eb" },
+    { ...pen, stroke: "#d97706" },
   ];
 }
 
