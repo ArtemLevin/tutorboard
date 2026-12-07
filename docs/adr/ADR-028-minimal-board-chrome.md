@@ -19,7 +19,10 @@ open to its left in a bounded scrollable contextual surface. Document, layer, vi
 shortcut and application controls live in a settings sheet opened by the
 last (bottommost) gear button.
 
-Tool presets are versioned browser-local preferences. A completed object stores
+Tool presets are versioned browser-local preferences. Every new board session
+starts drawing tools at stroke width 1 (text keeps its fill-only default).
+Manual changes remain effective during the session; explicitly saved pen presets
+retain their chosen widths. A completed object stores
 its resolved ObjectStyle in BoardDocument, so document schema 1.1, collaboration,
 undo, persistence and export contracts remain unchanged. Drawing start actions
 receive the resolved style explicitly, keeping the interaction reducer
