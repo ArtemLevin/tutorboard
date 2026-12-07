@@ -2,6 +2,8 @@ import { createRequire } from "node:module";
 
 import { expect, test, type Page } from "@playwright/test";
 
+import { revealBoardToolDock } from "../e2e/board-tool-dock.js";
+
 const { PNG } = createRequire(import.meta.url)("pngjs") as {
   readonly PNG: {
     new (options: { readonly height: number; readonly width: number }): {
@@ -146,6 +148,7 @@ async function uploadBoardMedia(
   for (let start = 0; start < items.length; start += 10) {
     const batch = items.slice(start, start + 10);
     // The real media menu closes after every file-selection event.
+    await revealBoardToolDock(page);
     await page.getByRole("button", { name: "Медиа" }).click();
     await expect(page.getByText(/в хранилище доски/u)).toBeVisible();
     await page.getByLabel("Вставить изображения").setInputFiles(batch);
