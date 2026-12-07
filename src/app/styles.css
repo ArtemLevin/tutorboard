@@ -1495,7 +1495,9 @@ textarea:focus-visible,
   display: grid;
   width: max-content;
   max-width: calc(100% - var(--dock-edge) - 8px);
-  max-height: calc(100% - var(--dock-bottom) - max(8px, env(safe-area-inset-top)));
+  max-height: calc(
+    100% - var(--dock-bottom) - max(8px, env(safe-area-inset-top))
+  );
   grid-template-columns: minmax(0, auto) var(--dock-width);
   grid-template-rows: minmax(0, 1fr) auto;
   align-items: end;
