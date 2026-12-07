@@ -82,6 +82,22 @@ describe("safe SVG import", () => {
     }
   });
 
+  it("preserves mathematical text and rejects embedded form elements", () => {
+    const source =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 20"><text x="0" y="15">f(x) = x² + 1</text></svg>';
+    const result = sanitizeSvg(source);
+    expect(result.status).toBe("ok");
+    if (result.status === "ok") {
+      expect(result.value.sanitizedSvg).toContain("f(x) = x² + 1");
+      expect(sanitizeSvg(result.value.sanitizedSvg)).toEqual(result);
+    }
+
+    expectDiagnostic(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><form><form/></form></svg>',
+      "svg.forbidden-element",
+    );
+  });
+
   it("enforces the input byte limit before XML parsing", () => {
     expectDiagnostic(
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><text>${"x".repeat(svgImportLimits.maxInputBytes)}</text></svg>`,
