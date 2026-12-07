@@ -584,9 +584,14 @@ export function BoardToolDock(props: BoardToolDockProps) {
       return;
     }
     if (
-      !["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End"].includes(
-        event.key,
-      )
+      ![
+        "ArrowUp",
+        "ArrowDown",
+        "ArrowLeft",
+        "ArrowRight",
+        "Home",
+        "End",
+      ].includes(event.key)
     )
       return;
     const buttons = [
