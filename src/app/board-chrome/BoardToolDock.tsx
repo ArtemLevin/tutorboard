@@ -583,7 +583,12 @@ export function BoardToolDock(props: BoardToolDockProps) {
       dockToggleRef.current?.focus();
       return;
     }
-    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    if (
+      !["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End"].includes(
+        event.key,
+      )
+    )
+      return;
     const buttons = [
       ...(toolbarRef.current?.querySelectorAll<HTMLButtonElement>(
         "button:not(:disabled)",
@@ -595,13 +600,14 @@ export function BoardToolDock(props: BoardToolDockProps) {
       0,
       buttons.indexOf(document.activeElement as HTMLButtonElement),
     );
+    // Preserve the previous horizontal keys as aliases for existing workflows.
+    const forward = event.key === "ArrowDown" || event.key === "ArrowRight";
     const index =
       event.key === "Home"
         ? 0
         : event.key === "End"
           ? buttons.length - 1
-          : (current + (event.key === "ArrowRight" ? 1 : -1) + buttons.length) %
-            buttons.length;
+          : (current + (forward ? 1 : -1) + buttons.length) % buttons.length;
     buttons[index]?.focus();
   };
   const imageChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -1275,6 +1281,7 @@ export function BoardToolDock(props: BoardToolDockProps) {
       <div
         id="board-tool-dock-toolbar"
         aria-label="Инструменты доски"
+        aria-orientation="vertical"
         className="board-tool-dock"
         hidden={!dockExpanded}
         inert={!dockExpanded}
