@@ -1,0 +1,42 @@
+name: PR325 visual baseline evidence
+on:
+  push:
+    branches:
+      - evidence/pr325-visual-refresh
+    paths:
+      - ".github/workflows/pr325-visual-evidence.yml"
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox
+      - run: npm run build
+      - run: npm run e2e:plot-visual:update
+      - run: npm run e2e:plot-visual
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pr325-visual-baseline-candidates
+          path: tests/e2e/coordinate-plot-visual.spec.ts-snapshots/
+          if-no-files-found: error
+      - name: Save candidates on evidence branch only
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/evidence/pr325-visual-refresh
+          git config user.name "TutorBoard CI"
+          git config user.email "actions@users.noreply.github.com"
+          git add tests/e2e/coordinate-plot-visual.spec.ts-snapshots/
+          if ! git diff --cached --quiet; then
+            git commit -m "test: capture PR325 visual baseline candidates"
+            git push origin HEAD:refs/heads/evidence/pr325-visual-refresh
+          fi
