@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { revealBoardToolDock } from "./board-tool-dock.js";
 
 test("supports keyboard movement, shortcut help and focus restoration", async ({
   page,
@@ -26,6 +27,7 @@ test("supports keyboard movement, shortcut help and focus restoration", async ({
     "Объект: 301, 210",
   );
 
+  await revealBoardToolDock(page);
   await page.getByRole("button", { name: "Настройки доски" }).click();
   const settings = page.getByRole("dialog", { name: "Настройки доски" });
   const shortcuts = settings.getByRole("button", { name: "Горячие клавиши" });

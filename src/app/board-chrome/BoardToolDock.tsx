@@ -92,6 +92,7 @@ interface BoardToolDockProps {
   readonly selectedLocked: boolean;
   readonly selectedStyle: ObjectStyle | undefined;
   readonly selectionInspectorOpen: boolean;
+  readonly inspectorRequestRevision?: number;
   readonly selectionKey?: string;
   readonly onDeleteSelection: () => void;
   readonly canOpenSolid3D: boolean;
@@ -503,6 +504,9 @@ export function BoardToolDock(props: BoardToolDockProps) {
   const menuTriggerRef = useRef<HTMLButtonElement | null>(null);
   const [openMenu, setOpenMenu] = useState<DockMenuId | null>(null);
   const [settingsRevision, setSettingsRevision] = useState(0);
+  const inspectorRequest = props.inspectorRequestRevision ?? 0;
+  const [handledInspectorRequest, setHandledInspectorRequest] =
+    useState(inspectorRequest);
   // Remember which underlying panel was displaced by a timed-out menu.
   // Changes of tool or selection naturally start a fresh popup lifetime.
   const [suppressedFallbackKey, setSuppressedFallbackKey] = useState<
@@ -514,6 +518,17 @@ export function BoardToolDock(props: BoardToolDockProps) {
       : props.activeTool;
   const suppressFallback = suppressedFallbackKey === fallbackKey;
   const hideFallback = !dockExpanded || suppressFallback;
+  // Explicit canvas settings requests must reveal the dock without hover.
+  // An ordinary text insertion or selection does not request this expansion.
+  if (handledInspectorRequest !== inspectorRequest) {
+    setHandledInspectorRequest(inspectorRequest);
+    if (props.selectionInspectorOpen) {
+      setDockExpanded(true);
+      setOpenMenu(null);
+      setSuppressedFallbackKey(null);
+      setSettingsRevision((revision) => revision + 1);
+    }
+  }
   const activeDrawingTool = isDrawingToolId(props.activeTool)
     ? props.activeTool
     : null;
@@ -556,6 +571,10 @@ export function BoardToolDock(props: BoardToolDockProps) {
     setDockExpanded(true);
     scheduleCollapse();
   }, [scheduleCollapse]);
+
+  useEffect(() => {
+    if (dockExpanded) scheduleCollapse();
+  }, [dockExpanded, inspectorRequest, scheduleCollapse]);
 
   useEffect(() => {
     const releasePointer = () => {

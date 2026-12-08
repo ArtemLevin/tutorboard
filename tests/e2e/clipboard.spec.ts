@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { revealBoardToolDock } from "./board-tool-dock.js";
 
 test("copies, pastes, cuts and restores one selection", async ({ page }) => {
   await page.goto("/");
@@ -17,6 +18,7 @@ test("copies, pastes, cuts and restores one selection", async ({ page }) => {
   await page.mouse.move(finish.x, finish.y, { steps: 4 });
   await page.mouse.up();
 
+  await revealBoardToolDock(page);
   await page.getByRole("button", { name: "Выделение" }).click();
   await page.getByRole("menuitemradio", { name: "Выделение (V)" }).click();
   await page.mouse.click(bounds.x + 260, bounds.y + 230);
