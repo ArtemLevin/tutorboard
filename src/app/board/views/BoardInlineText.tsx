@@ -32,6 +32,8 @@ export function InlineBoardTextEditor({
   scale = { x: 1, y: 1 },
 }: InlineBoardTextEditorProps) {
   const typography = resolveTextTypography(objectStyle);
+  const left = Math.max(0, screenPoint.x);
+  const top = Math.max(0, screenPoint.y);
   const keyboard = useTextEditorKeyboardSession({
     onCancel: () => onCancel(),
     onCommit,
@@ -43,15 +45,15 @@ export function InlineBoardTextEditor({
       style={{
         left: screenPoint.x,
         top: screenPoint.y,
-        maxWidth: "max(1px, calc(100% - " + Math.max(0, screenPoint.x) + "px - 8px))",
-        maxHeight: "max(1px, calc(100% - " + Math.max(0, screenPoint.y) + "px - 8px))",
+        maxWidth: `max(1px, calc(100% - ${left}px - 8px))`,
+        maxHeight: `max(1px, calc(100% - ${top}px - 8px))`,
         color: objectStyle.fill ?? objectStyle.stroke ?? "#17202a",
         fontFamily: typography.fontFamily,
         fontSize: typography.fontSize * zoom,
         fontStyle: typography.italic ? "italic" : "normal",
         fontWeight: typography.fontWeight,
         lineHeight: typography.lineHeight,
-        transform: "rotate(" + rotation + "deg) scale(" + scale.x + ", " + scale.y + ")",
+        transform: `rotate(${rotation}deg) scale(${scale.x}, ${scale.y})`,
       }}
     >
       {/* Invisible layout mirror grows with raw text, including trailing newlines. */}
@@ -101,11 +103,15 @@ export function BoardTextToolbar({
       className="board-text-toolbar"
       role="toolbar"
       style={{
-        left: "clamp(8px, " + screenPoint.x + "px, calc(100% - 350px))",
-        top: "clamp(8px, " + screenPoint.y + "px, calc(100% - 70px))",
+        left: `clamp(8px, ${screenPoint.x}px, calc(100% - 350px))`,
+        top: `clamp(8px, ${screenPoint.y}px, calc(100% - 70px))`,
       }}
     >
-      <button type="button" onClick={onEdit} aria-label="Редактировать текст на полотне">
+      <button
+        type="button"
+        onClick={onEdit}
+        aria-label="Редактировать текст на полотне"
+      >
         ✎
       </button>
       <select
@@ -113,7 +119,11 @@ export function BoardTextToolbar({
         value={style.fontFamily ?? "sans"}
         onChange={(event) => {
           const fontFamily = event.currentTarget.value;
-          if (fontFamily === "sans" || fontFamily === "serif" || fontFamily === "mono") {
+          if (
+            fontFamily === "sans" ||
+            fontFamily === "serif" ||
+            fontFamily === "mono"
+          ) {
             onStyleChange({ fontFamily });
           }
         }}

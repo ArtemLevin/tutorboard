@@ -26,6 +26,7 @@ import {
   isDrawingToolId,
 } from "../../../modules/drawing/public";
 import { handwrittenFunctionToolId } from "../../../modules/handwritten-function/public";
+import { isEditableTextObject } from "../../../modules/text-editing/public";
 import {
   isSelectionToolId,
   selectionToolId,
@@ -52,7 +53,6 @@ import type { LaserPointerController } from "../controllers/useLaserPointerContr
 import type { BoardSelectionController } from "../controllers/useBoardSelectionController";
 import type { BoardSolid3DController } from "../controllers/useBoardSolid3DController";
 import type { CoordinatePlotController } from "../controllers/useCoordinatePlotController";
-import { isEditableTextObject } from "../../../modules/text-editing/public";
 import { BoardTextToolbar, InlineBoardTextEditor } from "./BoardInlineText";
 
 export interface BoardCanvasProps {
@@ -220,7 +220,8 @@ export function BoardCanvas({
             transforms: [],
           }))
         : []),
-      ...(drawing.preview === null || drawing.preview.kind === "drawing.text"
+      ...(drawing.preview === null ||
+      drawing.preview.kind === "drawing.text"
         ? []
         : [{ object: drawing.preview, transforms: [] }]),
       ...handwriting.previewItems,
@@ -310,7 +311,9 @@ export function BoardCanvas({
   }, [activeTool, drawing]);
   const transformableObjectIds =
     !readOnly && plots.editor === null && isSelectionToolId(activeTool)
-      ? selection.transformableObjectIds.filter((id) => id !== editingText?.id)
+      ? editingText === null
+        ? selection.transformableObjectIds
+        : selection.transformableObjectIds.filter((id) => id !== editingText.id)
       : [];
   const lineEndpointObjectIds = useMemo(() => {
     if (
@@ -500,12 +503,18 @@ export function BoardCanvas({
         remoteCursors={remoteCursors}
         remoteInkPreviews={remoteInkPreviews}
         scene={renderedScene}
-        selectedObjectIds={selection.state.selectedObjectIds.filter(
-          (id) => id !== editingText?.id,
-        )}
-        selectionBounds={selection.bounds.filter(
-          ({ id }) => id !== editingText?.id,
-        )}
+        selectedObjectIds={
+          editingText === null
+            ? selection.state.selectedObjectIds
+            : selection.state.selectedObjectIds.filter(
+                (id) => id !== editingText.id,
+              )
+        }
+        selectionBounds={
+          editingText === null
+            ? selection.bounds
+            : selection.bounds.filter(({ id }) => id !== editingText.id)
+        }
         selectionLasso={selection.lasso}
         selectionMarquee={selection.marquee}
         selectionModeKey={isSelectionToolId(activeTool) ? activeTool : null}
@@ -560,7 +569,10 @@ export function BoardCanvas({
           onStyleChange={selection.updateStyle}
           screenPoint={screenPoint({
             x: selectedTextBounds.x,
-            y: selectedTextBounds.y + selectedTextBounds.height + 12 / scene.viewport.zoom,
+            y:
+              selectedTextBounds.y +
+              selectedTextBounds.height +
+              12 / scene.viewport.zoom,
           })}
           style={localText.style}
         />

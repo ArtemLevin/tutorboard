@@ -266,11 +266,15 @@ test(
       name: "Форматирование выделенного текста",
     });
     await expect(toolbar).toBeVisible();
-    await toolbar.getByRole("button", { name: "Полужирный выделенный текст" }).click();
+    await toolbar
+      .getByRole("button", { name: "Полужирный выделенный текст" })
+      .click();
     await expect(
       toolbar.getByRole("button", { name: "Полужирный выделенный текст" }),
     ).toHaveAttribute("aria-pressed", "true");
-    await toolbar.getByRole("button", { name: "Редактировать текст на полотне" }).click();
+    await toolbar
+      .getByRole("button", { name: "Редактировать текст на полотне" })
+      .click();
     const existing = page.getByRole("textbox", {
       name: "Редактирование текста на полотне",
     });
@@ -280,7 +284,9 @@ test(
     await existing.press("Escape");
     await expect(existing).toHaveCount(0);
     await expect(stage).toHaveAttribute("data-visible-object-count", "1");
-    await toolbar.getByRole("button", { name: "Редактировать текст на полотне" }).click();
+    await toolbar
+      .getByRole("button", { name: "Редактировать текст на полотне" })
+      .click();
     await expect(existing).toHaveValue("chatgpt - the best");
     await existing.fill("Updated text");
     await existing.press("Control+Enter");
