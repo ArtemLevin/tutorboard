@@ -1,0 +1,78 @@
+name: PR326 full browser evidence
+on:
+  push:
+    branches:
+      - evidence/pr326-full-browser
+    paths:
+      - ".github/workflows/pr326-full-browser.yml"
+permissions:
+  contents: read
+jobs:
+  full-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Build production bundle
+        env:
+          VITE_FEATURE_SERVER_SYNC: "true"
+          VITE_GEOMETRYOS_BASE_URL: http://127.0.0.1:4173/geometryos
+        run: npm run build
+      - name: Verify full browser contract using main CI command
+        run: |
+          set -o pipefail
+          excluded='@frame-budget'
+          if [[ "${{ matrix.browser }}" == "firefox" ]]; then
+            excluded="${excluded}|@requires-webgl"
+          fi
+          npm run e2e -- --project=${{ matrix.browser }} --grep-invert "${excluded}" 2>&1 | tee full-browser.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pr326-full-browser-${{ matrix.browser }}
+          path: |
+            full-browser.log
+            test-results
+          if-no-files-found: warn
+  format:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Capture actual formatter output
+        run: |
+          set -euo pipefail
+          npx prettier --write src/app/board/views/BoardCanvas.tsx src/modules/server-sync/sync.ts tests/unit/modules/server-sync/sync.test.ts
+          git diff --check
+          git diff
+          npm run format:check
+      - name: Save formatting changes on evidence branch only
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/evidence/pr326-full-browser
+          git config user.name "TutorBoard CI"
+          git config user.email "actions@users.noreply.github.com"
+          git add src/app/board/views/BoardCanvas.tsx src/modules/server-sync/sync.ts tests/unit/modules/server-sync/sync.test.ts
+          if ! git diff --cached --quiet; then
+            git commit -m "style: apply actual Prettier output"
+            git push origin HEAD:refs/heads/evidence/pr326-full-browser
+          fi
+      - name: Verify concurrent snapshot recovery
+        run: npx vitest run tests/unit/modules/server-sync/sync.test.ts
