@@ -202,7 +202,8 @@ export function BoardCanvas({
             ...scene,
             items: scene.items.filter(
               ({ object }) =>
-                !eraserHiddenIds.has(object.id) && object.id !== editingText?.id,
+                !eraserHiddenIds.has(object.id) &&
+                object.id !== editingText?.id,
             ),
           },
     [editingText, eraserHiddenIds, scene],
@@ -220,8 +221,7 @@ export function BoardCanvas({
             transforms: [],
           }))
         : []),
-      ...(drawing.preview === null ||
-      drawing.preview.kind === "drawing.text"
+      ...(drawing.preview === null || drawing.preview.kind === "drawing.text"
         ? []
         : [{ object: drawing.preview, transforms: [] }]),
       ...handwriting.previewItems,
@@ -313,7 +313,9 @@ export function BoardCanvas({
     !readOnly && plots.editor === null && isSelectionToolId(activeTool)
       ? editingText === null
         ? selection.transformableObjectIds
-        : selection.transformableObjectIds.filter((id) => id !== editingText.id)
+        : selection.transformableObjectIds.filter(
+            (id) => id !== editingText.id,
+          )
       : [];
   const lineEndpointObjectIds = useMemo(() => {
     if (
