@@ -12,13 +12,17 @@ the common teaching flow visually dense.
 
 ## Decision
 
-The board route owns one permanent surface: a bottom-centred tool dock. The
-canvas fills the complete route. Primary tool options appear in a contextual
-surface attached to the dock. Document, layer, view, recognition, lesson,
+The board route owns one permanent surface: a right-edge vertical tool dock. The
+canvas fills the complete route. The toggle remains anchored at the lower right;
+tools expand upward in a scrollable column. Primary tool options and menus
+open to its left in a bounded scrollable contextual surface. Document, layer, view, recognition, lesson,
 shortcut and application controls live in a settings sheet opened by the
-rightmost gear button.
+last (bottommost) gear button.
 
-Tool presets are versioned browser-local preferences. A completed object stores
+Tool presets are versioned browser-local preferences. Every new board session
+starts drawing tools at stroke width 1 (text keeps its fill-only default).
+Manual changes remain effective during the session; explicitly saved pen presets
+retain their chosen widths. A completed object stores
 its resolved ObjectStyle in BoardDocument, so document schema 1.1, collaboration,
 undo, persistence and export contracts remain unchanged. Drawing start actions
 receive the resolved style explicitly, keeping the interaction reducer
@@ -57,6 +61,6 @@ technology users can distinguish them from the permanent toolbar.
 ## Release contract
 
 The release gate verifies that the board route has one permanent toolbar, that
-the settings gear is its rightmost action, and that local and synchronized
+the settings gear is its last action, and that local and synchronized
 workspaces preserve drawing, selection, plotting, recognition, recovery and
 evidence workflows across Chromium and Firefox.

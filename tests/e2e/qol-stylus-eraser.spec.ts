@@ -70,7 +70,7 @@ test("@smoke third pen profile saves and restores without altering the classic A
   const width = page.getByRole("spinbutton", { name: "Толщина инструмента" });
   await expect(width).toBeVisible();
   await page.getByRole("button", { name: "Применить стиль пера В" }).click();
-  await expect(width).toHaveValue("2");
+  await expect(width).toHaveValue("1");
   await width.fill("5.5");
   await width.press("Tab");
   await page.getByRole("button", { name: "Стиль В" }).click();

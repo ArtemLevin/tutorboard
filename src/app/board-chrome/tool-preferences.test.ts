@@ -4,6 +4,7 @@ import {
   drawingToolPreferencesSchemaVersion,
   normalizeDrawingToolPreferences,
   readDrawingToolPreferences,
+  readInitialDrawingToolPreferences,
   writeDrawingToolPreferences,
 } from "./tool-preferences";
 
@@ -24,7 +25,7 @@ describe("drawing tool preferences", () => {
     expect(value.tools["drawing.pen"]).toMatchObject({
       opacity: 1,
       stroke: "#112233",
-      strokeWidth: 3,
+      strokeWidth: 1,
     });
   });
 
@@ -55,6 +56,29 @@ describe("drawing tool preferences", () => {
       });
     },
   );
+
+  it("starts all drawing tools at width one even with saved preferences", () => {
+    const saved = normalizeDrawingToolPreferences({
+      tools: {
+        "drawing.pen": { stroke: "#123456", strokeWidth: 7, opacity: 0.6 },
+        "drawing.line": { strokeWidth: 9 },
+        "drawing.rectangle": { strokeWidth: 4 },
+      },
+    });
+    const storage = { getItem: () => JSON.stringify(saved) };
+    const initial = readInitialDrawingToolPreferences(storage);
+    for (const [tool, style] of Object.entries(initial.tools)) {
+      expect(style.strokeWidth).toBe(tool === "drawing.text" ? 0 : 1);
+    }
+    expect(initial.tools["drawing.pen"]).toMatchObject({
+      stroke: "#123456",
+      opacity: 0.6,
+      strokeWidth: 1,
+    });
+    expect(
+      readDrawingToolPreferences(storage).tools["drawing.line"],
+    ).toMatchObject({ strokeWidth: 9 });
+  });
 
   it("round-trips versioned preferences without entering BoardDocument", () => {
     let stored: string | null = null;

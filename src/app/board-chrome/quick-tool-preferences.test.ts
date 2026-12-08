@@ -10,6 +10,13 @@ import {
 } from "./quick-tool-preferences";
 
 describe("quick tool preferences", () => {
+  it("uses width one for all factory pen presets", () => {
+    const result = normalizeQuickToolPreferences(null);
+    expect(result.penPresets.map(({ strokeWidth }) => strokeWidth)).toEqual([
+      1, 1, 1,
+    ]);
+  });
+
   it("deduplicates favorites, ignores unknown tools, and enforces five-item limit", () => {
     const result = normalizeQuickToolPreferences({
       favorites: [
@@ -34,7 +41,7 @@ describe("quick tool preferences", () => {
     ]);
     expect(result.favorites).toHaveLength(maxFavoriteTools);
     expect(result.penPresets[0]).toMatchObject({
-      strokeWidth: 3,
+      strokeWidth: 1,
       opacity: 1,
     });
     expect(result.lastSelectedSlot).toBe(0);
@@ -77,7 +84,7 @@ describe("quick tool preferences", () => {
     expect(previous.penPresets[1].strokeWidth).toBe(6);
     expect(previous.penPresets[2]).toMatchObject({
       stroke: "#d97706",
-      strokeWidth: 2,
+      strokeWidth: 1,
     });
     expect(previous.lastSelectedSlot).toBe(1);
     expect(previous.stylusEraserEnabled).toBe(false);

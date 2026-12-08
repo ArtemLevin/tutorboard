@@ -654,6 +654,30 @@ describe("App", () => {
     expect(screen.getByTestId("object-count")).toHaveTextContent("0 объекта");
   });
 
+  it("exposes a vertical toolbar and navigates its actions with arrow keys", () => {
+    render(<App />);
+
+    const toolbar = screen.getByRole("toolbar", { name: "Инструменты доски" });
+    expect(toolbar).toHaveAttribute("aria-orientation", "vertical");
+    const pan = screen.getByRole("button", { name: /^Перемещение/ });
+    const selection = screen.getByRole("button", { name: "Выделение" });
+    const settings = screen.getByRole("button", { name: "Настройки доски" });
+
+    pan.focus();
+    fireEvent.keyDown(pan, { key: "ArrowDown" });
+    expect(selection).toHaveFocus();
+    fireEvent.keyDown(selection, { key: "ArrowUp" });
+    expect(pan).toHaveFocus();
+    fireEvent.keyDown(pan, { key: "End" });
+    expect(settings).toHaveFocus();
+    fireEvent.keyDown(settings, { key: "Home" });
+    expect(pan).toHaveFocus();
+    fireEvent.keyDown(pan, { key: "Escape" });
+    expect(
+      screen.getByRole("button", { name: "Развернуть инструменты" }),
+    ).toHaveFocus();
+  });
+
   it("opens every compact tool menu exclusively and closes it with Escape", () => {
     render(<App />);
 

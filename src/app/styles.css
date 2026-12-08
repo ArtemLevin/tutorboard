@@ -1485,21 +1485,28 @@ textarea:focus-visible,
   grid-template-rows: minmax(0, 1fr);
 }
 .board-tool-dock-shell {
+  --dock-edge: max(8px, env(safe-area-inset-right));
+  --dock-bottom: max(8px, env(safe-area-inset-bottom));
+  --dock-width: 62px;
   position: absolute;
   z-index: 40;
-  left: 50%;
-  bottom: max(14px, env(safe-area-inset-bottom));
+  right: var(--dock-edge);
+  bottom: var(--dock-bottom);
   display: grid;
   width: max-content;
-  max-width: calc(100vw - 28px);
-  justify-items: center;
-  gap: 6px;
-  transform: translateX(-50%);
+  max-width: calc(100% - var(--dock-edge) - 8px);
+  max-height: calc(
+    100% - var(--dock-bottom) - max(8px, env(safe-area-inset-top))
+  );
+  grid-template-columns: minmax(0, auto) var(--dock-width);
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: end;
 }
 .board-tool-dock-toggle {
-  grid-row: 3;
+  grid-column: 2;
+  grid-row: 2;
   display: grid;
-  width: 50px;
+  width: 100%;
   height: 50px;
   place-items: center;
   border: 1px solid rgb(105 124 132 / 24%);
@@ -1520,13 +1527,19 @@ textarea:focus-visible,
   outline-offset: 3px;
 }
 .board-tool-dock {
-  grid-row: 2;
-  min-width: 0;
+  grid-column: 2;
+  grid-row: 1;
   display: flex;
-  max-width: 100%;
-  min-height: 50px;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-height: 100%;
+  flex-direction: column;
   align-items: center;
   gap: 3px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
   padding: 4px;
   border: 1px solid rgb(105 124 132 / 24%);
   border-radius: 15px;
@@ -1539,21 +1552,22 @@ textarea:focus-visible,
 }
 .board-tool-dock-shell > .dock-menu,
 .board-tool-dock-shell > .dock-primary-settings {
-  grid-row: 1;
+  grid-column: 1;
+  grid-row: 1 / 3;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  align-self: end;
+  overflow: auto;
 }
 .dock-scroll-group,
 .dock-fixed-group {
   display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
   align-items: center;
   gap: 2px;
-}
-.dock-scroll-group {
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.dock-scroll-group::-webkit-scrollbar {
-  display: none;
 }
 .dock-tool,
 .dock-file-tool {
@@ -1594,17 +1608,17 @@ textarea:focus-visible,
   pointer-events: none;
 }
 .dock-divider {
-  width: 1px;
-  height: 22px;
+  width: 22px;
+  height: 1px;
   flex: 0 0 1px;
-  margin: 0 2px;
+  margin: 2px 0;
   background: #dce4e7;
 }
 .dock-preset-tool {
   display: flex;
-  min-width: 36px;
+  width: 40px;
   height: 40px;
-  flex: 0 0 36px;
+  flex: 0 0 40px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -1656,8 +1670,7 @@ textarea:focus-visible,
   background: #edf3f4;
 }
 .dock-primary-settings {
-  width: min(760px, calc(100vw - 28px));
-  max-height: min(44vh, 330px);
+  width: min(360px, calc(100vw - 86px));
   padding: 12px 14px;
   overflow: auto;
   border: 1px solid rgb(105 124 132 / 30%);
@@ -1688,8 +1701,7 @@ textarea:focus-visible,
 }
 .dock-menu {
   display: grid;
-  width: min(292px, calc(100vw - 28px));
-  max-height: min(52vh, 430px);
+  width: min(292px, calc(100vw - 86px));
   gap: 3px;
   padding: 6px;
   overflow: auto;
@@ -1777,8 +1789,12 @@ textarea:focus-visible,
   gap: 10px;
 }
 .dock-primary-heading {
+  flex-wrap: wrap;
   justify-content: space-between;
   margin-bottom: 10px;
+}
+.dock-primary-heading > div {
+  flex-wrap: wrap;
 }
 .dock-primary-heading button,
 .board-settings-dialog button,
@@ -1809,10 +1825,13 @@ textarea:focus-visible,
   width: 70px;
 }
 .dock-text-control {
+  flex-direction: column;
+  align-items: stretch;
   margin-bottom: 10px;
 }
 .dock-text-control input {
-  width: min(360px, 60vw);
+  width: 100%;
+  min-width: 0;
 }
 .board-settings-backdrop {
   position: fixed;
@@ -2114,26 +2133,6 @@ textarea:focus-visible,
   z-index: 31;
 }
 @media (max-width: 720px) {
-  .board-tool-dock-shell {
-    bottom: max(10px, env(safe-area-inset-bottom));
-    max-width: calc(100vw - 16px);
-  }
-  .board-tool-dock {
-    width: calc(100vw - 16px);
-  }
-  .dock-scroll-group {
-    flex: 1 1 auto;
-  }
-  .dock-primary-settings {
-    width: calc(100vw - 16px);
-    max-height: 42vh;
-  }
-  .dock-menu {
-    width: calc(100vw - 16px);
-  }
-  .board-tool-dock {
-    min-height: 54px;
-  }
   .dock-tool,
   .dock-file-tool,
   .dock-preset-tool {
@@ -2160,9 +2159,6 @@ textarea:focus-visible,
   }
 }
 @media (pointer: coarse) {
-  .board-tool-dock {
-    min-height: 54px;
-  }
   .dock-tool,
   .dock-file-tool,
   .dock-preset-tool {
@@ -2262,15 +2258,36 @@ textarea:focus-visible,
 }
 
 .dock-text-control textarea {
-  width: min(360px, 70vw);
+  width: 100%;
+  min-width: 0;
   resize: vertical;
 }
 
-/* Final dock popover stacking contract. */
-@media (min-width: 721px) {
-  .dock-primary-settings {
-    overflow: visible;
-  }
+/* Keep nested line-style options inside the scrollable contextual surface. */
+.dock-primary-settings .stroke-style-menu {
+  position: static;
+  width: 100%;
+  margin-top: 6px;
+}
+.dock-primary-settings .color-palette,
+.dock-primary-settings .stroke-style-palette {
+  min-width: 0;
+  max-width: 100%;
+}
+.dock-primary-settings .color-palette-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.dock-primary-settings .dock-range-control {
+  flex-wrap: wrap;
+}
+.dock-primary-settings .stroke-style-palette {
+  width: 100%;
+}
+.dock-primary-settings .stroke-style-trigger,
+.dock-primary-settings .stroke-style-option {
+  grid-template-columns: minmax(24px, 3rem) minmax(0, 1fr) auto;
 }
 
 .dock-text-typography {

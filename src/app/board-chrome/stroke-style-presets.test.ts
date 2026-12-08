@@ -6,7 +6,7 @@ describe("stroke style selection presets", () => {
   it("applies recommended widths only to width presets", () => {
     expect(strokeStyleSelectionPatch("thin")).toEqual({
       strokeStyle: "thin",
-      strokeWidth: 2,
+      strokeWidth: 1,
     });
     expect(strokeStyleSelectionPatch("thick")).toEqual({
       strokeStyle: "thick",

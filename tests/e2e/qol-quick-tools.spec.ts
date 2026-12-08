@@ -66,11 +66,11 @@ test("@smoke saves two pen styles, switches instantly, and keeps classic color s
   await page.getByRole("button", { name: "Стиль А" }).click();
 
   await page.getByRole("button", { name: "Применить стиль пера Б" }).click();
-  await expect(width).toHaveValue("6");
+  await expect(width).toHaveValue("1");
   await page.getByRole("button", { name: "Применить стиль пера А" }).click();
   await expect(width).toHaveValue("4.5");
   await page.keyboard.press("Shift+p");
-  await expect(width).toHaveValue("6");
+  await expect(width).toHaveValue("1");
 
   // Standard numeric color shortcut continues to update the active pen.
   await page.keyboard.press("1");
@@ -84,7 +84,7 @@ test("@smoke saves two pen styles, switches instantly, and keeps classic color s
   await page.getByRole("button", { name: "Применить стиль пера А" }).click();
   await expect(width).toHaveValue("4.5");
   await page.getByRole("button", { name: "Применить стиль пера Б" }).click();
-  await expect(width).toHaveValue("6");
+  await expect(width).toHaveValue("1");
   await expect(page.getByTestId("object-count")).toHaveText("0 объекта");
 });
 

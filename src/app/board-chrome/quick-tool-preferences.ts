@@ -67,11 +67,7 @@ function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
 
 function defaultPenPresets(): PenPresetSet {
   const pen = defaultDrawingToolStyle("drawing.pen");
-  return [
-    pen,
-    { ...pen, stroke: "#2563eb", strokeWidth: 6 },
-    { ...pen, stroke: "#d97706", strokeWidth: 2 },
-  ];
+  return [pen, { ...pen, stroke: "#2563eb" }, { ...pen, stroke: "#d97706" }];
 }
 
 export function normalizeQuickToolPreferences(

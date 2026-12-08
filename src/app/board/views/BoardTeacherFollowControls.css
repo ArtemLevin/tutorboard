@@ -1,12 +1,12 @@
 .board-teacher-follow {
   position: absolute;
   top: 78px;
-  right: 12px;
+  right: 78px;
   z-index: 20;
   display: flex;
   align-items: center;
   gap: 10px;
-  max-width: min(420px, calc(100vw - 24px));
+  max-width: min(420px, calc(100vw - 94px));
   padding: 6px 10px;
   border: 1px solid var(--border, #cbd5e1);
   border-radius: 12px;
@@ -44,6 +44,6 @@
 @media (max-width: 600px) {
   .board-teacher-follow {
     top: 70px;
-    max-width: calc(100vw - 24px);
+    max-width: calc(100vw - 94px);
   }
 }

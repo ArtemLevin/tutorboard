@@ -64,6 +64,7 @@ test("@smoke keeps numeric stroke width authoritative after style presets", asyn
   const width = page.getByRole("spinbutton", { name: "Толщина инструмента" });
   const styleTrigger = page.getByRole("button", { name: /Стиль линии:/ });
 
+  await expect(width).toHaveValue("1");
   await styleTrigger.click();
   await page.getByRole("menuitemradio", { name: "Толстая" }).click();
   await expect(width).toHaveValue("6");

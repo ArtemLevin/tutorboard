@@ -7,6 +7,7 @@ import {
 } from "../../core/public";
 import {
   drawingStyleDefaults,
+  drawingToolIds,
   type DrawingToolId,
 } from "../../modules/drawing/public";
 
@@ -49,17 +50,41 @@ function finiteRange(
 export function defaultDrawingToolStyle(tool: DrawingToolId): ObjectStyle {
   switch (tool) {
     case "drawing.pen":
-      return { ...drawingStyleDefaults.pen, strokeStyle: "hand-pen" };
+      return {
+        ...drawingStyleDefaults.pen,
+        strokeStyle: "hand-pen",
+        strokeWidth: 1,
+      };
     case "drawing.smart-ink":
-      return { ...drawingStyleDefaults.smartInk, strokeStyle: "hand-pen" };
+      return {
+        ...drawingStyleDefaults.smartInk,
+        strokeStyle: "hand-pen",
+        strokeWidth: 1,
+      };
     case "drawing.line":
-      return { ...drawingStyleDefaults.line, strokeStyle: "thin" };
+      return {
+        ...drawingStyleDefaults.line,
+        strokeStyle: "thin",
+        strokeWidth: 1,
+      };
     case "drawing.rectangle":
-      return { ...drawingStyleDefaults.rectangle, strokeStyle: "thin" };
+      return {
+        ...drawingStyleDefaults.rectangle,
+        strokeStyle: "thin",
+        strokeWidth: 1,
+      };
     case "drawing.ellipse":
-      return { ...drawingStyleDefaults.ellipse, strokeStyle: "thin" };
+      return {
+        ...drawingStyleDefaults.ellipse,
+        strokeStyle: "thin",
+        strokeWidth: 1,
+      };
     case "drawing.polygon":
-      return { ...drawingStyleDefaults.polygon, strokeStyle: "thin" };
+      return {
+        ...drawingStyleDefaults.polygon,
+        strokeStyle: "thin",
+        strokeWidth: 1,
+      };
     case "drawing.text":
       return {
         ...drawingStyleDefaults.text,
@@ -178,8 +203,26 @@ export function writeDrawingToolPreferences(
   );
 }
 
+/** Start each board session at the default width, retaining other preferences. */
+export function readInitialDrawingToolPreferences(
+  storage?: Pick<Storage, "getItem"> | null,
+): DrawingToolPreferences {
+  const preferences = readDrawingToolPreferences(storage);
+  const tools = { ...preferences.tools };
+  for (const tool of drawingToolIds) {
+    const style = tools[tool] ?? defaultDrawingToolStyle(tool);
+    tools[tool] = {
+      ...style,
+      strokeWidth: defaultDrawingToolStyle(tool).strokeWidth,
+    };
+  }
+  return { ...preferences, tools };
+}
+
 export function useDrawingToolPreferences() {
-  const [preferences, setPreferences] = useState(readDrawingToolPreferences);
+  const [preferences, setPreferences] = useState(
+    readInitialDrawingToolPreferences,
+  );
   const styleFor = useCallback(
     (tool: DrawingToolId): ObjectStyle =>
       preferences.tools[tool] ?? defaultDrawingToolStyle(tool),

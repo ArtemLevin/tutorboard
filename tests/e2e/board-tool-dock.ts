@@ -5,7 +5,7 @@ import { expect, type Page } from "@playwright/test";
  *
  * After a canvas gesture or page reload the pointer may still occupy the old
  * toggle position without firing pointerenter on the replacement React tree.
- * Move outside the bottom-centered dock first, then enter its toggle.
+ * Move outside the right-edge dock first, then enter its toggle.
  * This exercises the public UI contract and verifies accessible controls.
  */
 export async function revealBoardToolDock(page: Page): Promise<void> {

@@ -1,3 +1,4 @@
+import { revealBoardToolDock } from "./board-tool-dock.js";
 import { openCoordinatePlotEditorByRightDoubleClick } from "./coordinate-plot-interaction.js";
 
 import { readFile } from "node:fs/promises";
@@ -44,10 +45,7 @@ async function localRevisionCount(
 }
 
 async function expandDockForSettings(page: import("@playwright/test").Page) {
-  const collapsed = page.getByRole("button", {
-    name: "Развернуть инструменты",
-  });
-  if (await collapsed.isVisible()) await collapsed.press("Enter");
+  await revealBoardToolDock(page);
   await expect(
     page.getByRole("button", { name: "Настройки доски" }),
   ).toBeVisible();
@@ -70,6 +68,14 @@ test("discovers, persists, restores, duplicates and exports a production coordin
     name: "Редактор координатной плоскости",
   });
   await expect(editor).toBeVisible();
+  await revealBoardToolDock(page);
+  await expect(
+    editor.getByRole("button", { name: "Закрыть редактор графика" }),
+  ).toBeVisible();
+  await editor
+    .getByRole("button", { name: "Закрыть редактор графика" })
+    .click({ trial: true });
+  await page.mouse.move(8, 8);
   await expect(
     editor.getByLabel("Математическое выражение графика"),
   ).toHaveValue("y = 2*x+a");
