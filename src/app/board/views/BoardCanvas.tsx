@@ -212,6 +212,8 @@ export function BoardCanvas({
     () => new Map(scene.items.map((item) => [item.object.id, item])),
     [scene.items],
   );
+  const drawingPreview =
+    drawing.preview?.kind === "drawing.text" ? null : drawing.preview;
   const previewItems = useMemo(
     () => [
       ...((activeTool === eraserToolId || stylusEraserActive) &&
@@ -221,9 +223,9 @@ export function BoardCanvas({
             transforms: [],
           }))
         : []),
-      ...(drawing.preview === null || drawing.preview.kind === "drawing.text"
+      ...(drawingPreview === null
         ? []
-        : [{ object: drawing.preview, transforms: [] }]),
+        : [{ object: drawingPreview, transforms: [] }]),
       ...handwriting.previewItems,
       ...remoteTransformPreviews.flatMap((preview, previewIndex) =>
         preview.transforms.flatMap((transform, transformIndex) => {
@@ -254,7 +256,7 @@ export function BoardCanvas({
       activeTool,
       stylusEraserActive,
       document.objects,
-      drawing.preview,
+      drawingPreview,
       eraser.preview,
       handwriting.previewItems,
       remoteTransformPreviews,
@@ -309,13 +311,13 @@ export function BoardCanvas({
       strokeWidth: style.strokeWidth,
     };
   }, [activeTool, drawing]);
+  const textTransformableIds =
+    editingText === null
+      ? selection.transformableObjectIds
+      : selection.transformableObjectIds.filter((id) => id !== editingText.id);
   const transformableObjectIds =
     !readOnly && plots.editor === null && isSelectionToolId(activeTool)
-      ? editingText === null
-        ? selection.transformableObjectIds
-        : selection.transformableObjectIds.filter(
-            (id) => id !== editingText.id,
-          )
+      ? textTransformableIds
       : [];
   const lineEndpointObjectIds = useMemo(() => {
     if (

@@ -378,6 +378,70 @@ beforeEach(() => {
 });
 
 describe("BoardSyncEngine", () => {
+  it.each(["valid", "corrupt", "missing"] as const)(
+    "revalidates the server snapshot after a concurrent revision-zero save: %s",
+    async (scenario) => {
+      vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
+      const repository = new FakeRepository();
+      const queue = new MemoryQueue();
+      const document = initialDocument();
+      const sha256 = await boardDocumentSha256(document);
+      const load = vi.spyOn(repository, "load");
+      const save = vi
+        .spyOn(repository, "saveSnapshot")
+        .mockImplementationOnce(async () => {
+          repository.recovery = {
+            board: {
+              ...repository.descriptor,
+              currentDocumentSha256: sha256,
+            },
+            commandBatches: [],
+            snapshot:
+              scenario === "missing"
+                ? null
+                : {
+                    createdAt: document.createdAt,
+                    document,
+                    documentId: expectedDocumentId,
+                    documentSha256:
+                      scenario === "corrupt" ? "f".repeat(64) : sha256,
+                    revision: 0,
+                    schemaVersion: "1.6",
+                  },
+          };
+          throw Object.assign(new Error("Concurrent snapshot"), {
+            status: 409,
+          });
+        });
+      const states: BoardSyncState[] = [];
+      const engine = new BoardSyncEngine({
+        createIdempotencyKey: () => "unused",
+        documentId: expectedDocumentId,
+        now: () => "2026-07-28T18:01:00.000Z",
+        onStateChange: (state) => states.push(state),
+        queue,
+        repository,
+      });
+
+      await engine.bootstrap();
+
+      expect(load).toHaveBeenCalledTimes(2);
+      expect(save).toHaveBeenCalledTimes(1);
+      if (scenario === "valid") {
+        expect(states.at(-1)).toMatchObject({
+          kind: "ready",
+          document,
+          revision: 0,
+        });
+        expect(queue.head?.sha256).toBe(sha256);
+      } else {
+        expect(states.at(-1)?.kind).not.toBe("ready");
+        expect(queue.head).toBeNull();
+      }
+      engine.dispose();
+    },
+  );
+
   it("uses the injected document hasher for current-schema sync work", async () => {
     vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
     const repository = new FakeRepository();
