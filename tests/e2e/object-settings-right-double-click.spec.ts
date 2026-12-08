@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { revealBoardToolDock } from "./board-tool-dock.js";
 
 import { openCoordinatePlotEditorByRightDoubleClick } from "./coordinate-plot-interaction.js";
 
@@ -70,6 +71,7 @@ test("a right drag remains board panning", async ({ page }) => {
   await expect(page.getByTestId("viewport-offset")).not.toHaveText(
     before ?? "",
   );
+  await revealBoardToolDock(page);
   await expect(
     page.getByRole("button", { name: "Перемещение (H)" }),
   ).toHaveAttribute("aria-pressed", "true");

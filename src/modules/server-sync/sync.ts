@@ -820,7 +820,7 @@ export class BoardSyncEngine {
       }
       if (this.#disposed) return;
       await this.#dropStaleOrUnauthorizedPending();
-      const recovery = await this.#repository.load(this.#documentId);
+      let recovery = await this.#repository.load(this.#documentId);
       if (this.#disposed) return;
       if (cached !== null && recovery.board.currentRevision < cached.revision) {
         throw new SyncRecoveryError(
@@ -835,7 +835,7 @@ export class BoardSyncEngine {
         );
       }
 
-      let head: ConfirmedBoardHead;
+      let head: ConfirmedBoardHead | null = null;
       if (recovery.snapshot === null) {
         const createdAt = recovery.board.createdAt ?? this.#now();
         const document = createEmptyBoardDocument({
@@ -851,13 +851,31 @@ export class BoardSyncEngine {
           this.#documentComputation,
         );
         if (this.#context.capabilities.includes("board.snapshot.write")) {
-          await this.#repository.saveSnapshot(
-            this.#documentId,
-            0,
-            document,
-            sha256,
-            this.#context.csrfToken,
-          );
+          try {
+            await this.#repository.saveSnapshot(
+              this.#documentId,
+              0,
+              document,
+              sha256,
+              this.#context.csrfToken,
+            );
+          } catch (error) {
+            // Another writer may have created revision zero after our load.
+            // Never assume a conflict means success: reload the canonical
+            // snapshot and validate it through the normal recovery path below.
+            if (
+              typeof error !== "object" ||
+              error === null ||
+              !("status" in error) ||
+              error.status !== 409
+            ) {
+              throw error;
+            }
+            if (this.#disposed) return;
+            recovery = await this.#repository.load(this.#documentId);
+            if (this.#disposed) return;
+            if (recovery.snapshot === null) throw error;
+          }
           if (this.#disposed) return;
         }
         head = {
@@ -867,7 +885,8 @@ export class BoardSyncEngine {
           session: confirmedSession(this.#context),
           sha256,
         };
-      } else {
+      }
+      if (recovery.snapshot !== null) {
         if (
           recovery.snapshot.documentId !== this.#documentId ||
           recovery.snapshot.revision > recovery.board.currentRevision
@@ -902,6 +921,18 @@ export class BoardSyncEngine {
           session: confirmedSession(this.#context),
           sha256,
         };
+      }
+      if (head === null) {
+        throw new SyncRecoveryError(
+          "board.sync.incomplete-recovery",
+          "Сервер вернул неполный пакет восстановления.",
+        );
+      }
+      if (cached !== null && recovery.board.currentRevision < cached.revision) {
+        throw new SyncRecoveryError(
+          "board.sync.server-rollback",
+          `Серверная ревизия ${recovery.board.currentRevision} ниже подтверждённой локальной ревизии ${cached.revision}.`,
+        );
       }
       head = await applyRemoteBatches(
         head,

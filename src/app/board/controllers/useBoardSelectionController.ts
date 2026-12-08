@@ -470,9 +470,15 @@ export function useBoardSelectionController({
   );
 
   const updateText = useCallback(
-    (objectId: BoardObjectId, text: string) => {
+    (objectId: BoardObjectId, text: string, expectedText?: string) => {
       const object = getDocument().objects[objectId];
-      if (!isEditableTextObject(object) || object.text === text) return;
+      if (
+        !isEditableTextObject(object) ||
+        object.text === text ||
+        (expectedText !== undefined && object.text !== expectedText)
+      ) {
+        return;
+      }
       commitCommand(
         createUpdateTextCommand(createCommandMetadata(), objectId, text),
       );

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { revealBoardToolDock } from "./board-tool-dock.js";
 import type { Page } from "@playwright/test";
 import { rightDoubleClickAt } from "./coordinate-plot-interaction.js";
 
@@ -317,6 +318,7 @@ test("right drag switches to canvas movement and pans the viewport", async ({
   );
   await page.mouse.move(finish.x, finish.y, { steps: 5 });
   await page.mouse.up({ button: "right" });
+  await revealBoardToolDock(page);
   await expect(
     page.getByRole("button", { name: "Перемещение (H)" }),
   ).toHaveAttribute("aria-pressed", "true");
@@ -346,6 +348,7 @@ test("chooses all eight line styles from a popover", async ({ page }) => {
 });
 
 test("selects selectively with a freeform lasso", async ({ page }) => {
+  await revealBoardToolDock(page);
   await page.getByRole("button", { name: "Выделение" }).click();
   await page.getByRole("menuitemradio", { name: "Лассо (Shift+V)" }).click();
   const traceLasso = async (

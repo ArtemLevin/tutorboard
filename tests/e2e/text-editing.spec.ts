@@ -233,3 +233,64 @@ test(
     await expect(page.getByTestId("history-depth")).toHaveText("1/0");
   },
 );
+
+test(
+  "renders a single inline text surface and offers local formatting after commit",
+  { tag: "@smoke" },
+  async ({ page }) => {
+    await page.goto("/");
+    const stage = page.getByTestId("board-stage");
+    await expect(stage).toBeVisible();
+    await page.keyboard.press("t");
+    const bounds = await stage.boundingBox();
+    if (bounds === null) throw new Error("Canvas has no bounds.");
+    await page.mouse.click(bounds.x + 320, bounds.y + 240);
+
+    const editor = page.getByRole("textbox", {
+      name: "Редактор текста на доске",
+    });
+    await expect(editor).toBeVisible();
+    await editor.fill("chatgpt - the best");
+    await expect(stage).toHaveAttribute("data-preview-text-count", "0");
+    await expect(stage).toHaveAttribute("data-visible-object-count", "0");
+    const zoom = Number(await stage.getAttribute("data-viewport-zoom"));
+    const fontSize = await editor.evaluate((node) =>
+      Number.parseFloat(getComputedStyle(node).fontSize),
+    );
+    expect(fontSize).toBeCloseTo(22 * zoom, 0);
+    await editor.press("Control+Enter");
+    await expect(editor).toHaveCount(0);
+    await expect(stage).toHaveAttribute("data-visible-object-count", "1");
+
+    const toolbar = page.getByRole("toolbar", {
+      name: "Форматирование выделенного текста",
+    });
+    await expect(toolbar).toBeVisible();
+    await toolbar
+      .getByRole("button", { name: "Полужирный выделенный текст" })
+      .click();
+    await expect(
+      toolbar.getByRole("button", { name: "Полужирный выделенный текст" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await toolbar
+      .getByRole("button", { name: "Редактировать текст на полотне" })
+      .click();
+    const existing = page.getByRole("textbox", {
+      name: "Редактирование текста на полотне",
+    });
+    await expect(existing).toHaveValue("chatgpt - the best");
+    await expect(stage).toHaveAttribute("data-visible-object-count", "0");
+    await existing.fill("Несохранённое изменение");
+    await existing.press("Escape");
+    await expect(existing).toHaveCount(0);
+    await expect(stage).toHaveAttribute("data-visible-object-count", "1");
+    await toolbar
+      .getByRole("button", { name: "Редактировать текст на полотне" })
+      .click();
+    await expect(existing).toHaveValue("chatgpt - the best");
+    await existing.fill("Updated text");
+    await existing.press("Control+Enter");
+    await expect(existing).toHaveCount(0);
+    await expect(page.getByTestId("history-depth")).toHaveText("3/0");
+  },
+);

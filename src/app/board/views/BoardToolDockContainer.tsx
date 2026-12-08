@@ -43,6 +43,7 @@ export interface BoardToolDockContainerProps {
   readonly readOnly: boolean;
   readonly selection: BoardSelectionController;
   readonly selectionInspectorOpen: boolean;
+  readonly inspectorRequestRevision: number;
   readonly settingsOpen: boolean;
   readonly solid3D: BoardSolid3DController;
 }
@@ -75,6 +76,7 @@ export function BoardToolDockContainer({
   readOnly,
   selection,
   selectionInspectorOpen,
+  inspectorRequestRevision,
   settingsOpen,
   solid3D,
 }: BoardToolDockContainerProps) {
@@ -160,6 +162,7 @@ export function BoardToolDockContainer({
       }
       selectedVertexName={geometry.selectedVertex?.vertexName ?? null}
       selectionInspectorOpen={selectionInspectorOpen}
+      inspectorRequestRevision={inspectorRequestRevision}
       selectionKey={selection.state.selectedObjectIds.join("|")}
       settingsOpen={settingsOpen}
       textDraft={drawing.textDraft}

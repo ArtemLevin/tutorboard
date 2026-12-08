@@ -1,9 +1,10 @@
 import { expect, test } from "@playwright/test";
+import { revealBoardToolDock } from "./board-tool-dock.js";
 import type { Page } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Развернуть инструменты" }).hover();
+  await revealBoardToolDock(page);
   await expect(
     page.getByRole("application", {
       name: "Бесконечное полотно TutorBoard",
@@ -79,6 +80,8 @@ test("creates one normalized primitive per completed gesture", async ({
   await expect(count).toHaveText("0 объекта");
   await page.keyboard.press("r");
 
+  // Leave the contextual panel before starting the reverse-direction gesture.
+  await page.mouse.move(8, 8);
   const start = await canvasPoint(page, 0.72, 0.42);
   const end = await canvasPoint(page, 0.55, 0.25);
   await page.mouse.move(start.x, start.y);

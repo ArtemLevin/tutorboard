@@ -308,6 +308,7 @@ export function App({
   );
   const [selectionInspectorObjectId, setSelectionInspectorObjectId] =
     useState<BoardObjectId | null>(null);
+  const [inspectorRequestRevision, setInspectorRequestRevision] = useState(0);
   const [accessibilityNotice, setAccessibilityNotice] = useState<string | null>(
     null,
   );
@@ -946,6 +947,7 @@ export function App({
       selection.ensureObjectSelected(objectId);
       plots.close();
       setSelectionInspectorObjectId(objectId);
+      setInspectorRequestRevision((revision) => revision + 1);
       geometry.inspectObjectVertex(objectId);
       announce("Настройки объекта открыты");
     },
@@ -1094,6 +1096,7 @@ export function App({
             readOnly={readOnly}
             selection={selection}
             selectionInspectorOpen={selectionInspectorOpen}
+            inspectorRequestRevision={inspectorRequestRevision}
             settingsOpen={settingsOpen}
             solid3D={solid3D}
           />
