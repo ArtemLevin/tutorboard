@@ -2417,6 +2417,9 @@ export function BoardStage({
       data-transforming={isTransforming}
       data-wet-ink-stroke-style={wetInkStyle?.strokeStyle ?? "none"}
       data-visible-object-count={visibleItems.length}
+      data-preview-text-count={
+        previewItems.filter(({ object }) => object.kind === "drawing.text").length
+      }
       data-committed-layer-count={committedPaintRuns.length}
       data-animated-layer-count={animatedPaintLayerCount}
       data-wheel-gif-pause-active={animatedImageRedraw.wheelZoomActive}

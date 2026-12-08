@@ -55,8 +55,13 @@ technology users can distinguish them from the permanent toolbar.
   per-browser evidence and time budgets.
 - Hidden accessibility diagnostics retain viewport, history, persistence,
   selection and object-state evidence without consuming canvas space.
-- Selected text, style, lock, deletion and quick transforms remain available in
-  the contextual dock surface.
+- Text placement uses one board-anchored native editor with the object's
+  typography and viewport scale; the Konva text preview is suppressed during
+  input. Selected standalone text exposes local formatting and inline editing.
+  Inline editing hides only the local rendering of the original object and
+  commits through the existing text command; cancellation or access revocation
+  leaves the document unchanged. Advanced text settings, lock, deletion and
+  quick transforms remain available in the contextual dock surface.
 
 ## Release contract
 

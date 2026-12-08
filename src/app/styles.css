@@ -559,27 +559,93 @@ textarea:focus-visible,
   contain: paint;
 }
 
-.board-inline-text-editor {
+.board-inline-text-frame {
   position: absolute;
   z-index: 4;
-  width: min(360px, calc(100vw - 48px));
-  min-width: 180px;
-  min-height: 54px;
-  padding: 8px 10px;
-  border: 1px solid rgb(44 113 130 / 55%);
-  border-radius: 10px;
-  outline: 3px solid rgb(44 113 130 / 14%);
-  color: #1c2a33;
-  background: rgb(255 255 255 / 92%);
-  box-shadow: 0 10px 28px rgb(37 51 58 / 14%);
-  font: inherit;
-  line-height: 1.35;
-  resize: both;
+  display: grid;
+  width: max-content;
+  min-width: 3ch;
+  min-height: 1lh;
+  overflow: hidden;
+  outline: 1.5px solid #1686de;
+  outline-offset: 3px;
+  transform-origin: top left;
 }
 
-.board-inline-text-editor:focus {
-  border-color: #2c7182;
-  outline-color: rgb(44 113 130 / 24%);
+.board-inline-text-measure,
+.board-inline-text-editor {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  line-height: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.board-inline-text-measure {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.board-inline-text-editor {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  outline: none;
+  color: inherit;
+  background: transparent;
+  resize: none;
+}
+
+.board-text-toolbar {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100% - 16px);
+  padding: 5px;
+  overflow-x: auto;
+  border: 1px solid #dce5e8;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgb(23 42 51 / 14%);
+}
+
+.board-text-toolbar button,
+.board-text-toolbar select,
+.board-text-toolbar input {
+  flex: 0 0 auto;
+  min-height: 32px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  color: #17202a;
+  background: #fff;
+  font: inherit;
+}
+
+.board-text-toolbar button {
+  min-width: 32px;
+  cursor: pointer;
+}
+
+.board-text-toolbar button:hover,
+.board-text-toolbar button[aria-pressed="true"] {
+  background: #e4f1fb;
+}
+
+.board-text-toolbar input[type="number"] {
+  width: 56px;
+}
+
+.board-text-toolbar input[type="color"] {
+  width: 32px;
+  padding: 3px;
 }
 
 .board-stage[data-panning="true"] {

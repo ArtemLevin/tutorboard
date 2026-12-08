@@ -52,51 +52,8 @@ import type { LaserPointerController } from "../controllers/useLaserPointerContr
 import type { BoardSelectionController } from "../controllers/useBoardSelectionController";
 import type { BoardSolid3DController } from "../controllers/useBoardSolid3DController";
 import type { CoordinatePlotController } from "../controllers/useCoordinatePlotController";
-import { useTextEditorKeyboardSession } from "../text-editor-keyboard";
-
-function InlineTextPlacementEditor({
-  onCancel,
-  onChange,
-  onCommit,
-  screenPoint,
-  value,
-}: {
-  readonly onCancel: () => void;
-  readonly onChange: (value: string) => void;
-  readonly onCommit: () => void;
-  readonly screenPoint: Vec2;
-  readonly value: string;
-}) {
-  const keyboard = useTextEditorKeyboardSession({
-    onCancel: () => onCancel(),
-    onCommit: () => onCommit(),
-  });
-
-  return (
-    <textarea
-      aria-label="Редактор текста на доске"
-      autoFocus
-      className="board-inline-text-editor"
-      data-testid="board-inline-text-editor"
-      maxLength={100_000}
-      onBlur={keyboard.onBlur}
-      onChange={(event) => onChange(event.currentTarget.value)}
-      onCompositionEnd={keyboard.onCompositionEnd}
-      onCompositionStart={keyboard.onCompositionStart}
-      onFocus={(event) => {
-        keyboard.onFocus();
-        event.currentTarget.select();
-      }}
-      onKeyDown={keyboard.onKeyDown}
-      rows={2}
-      style={{
-        left: screenPoint.x,
-        top: screenPoint.y,
-      }}
-      value={value}
-    />
-  );
-}
+import { isEditableTextObject } from "../../../modules/text-editing/public";
+import { BoardTextToolbar, InlineBoardTextEditor } from "./BoardInlineText";
 
 export interface BoardCanvasProps {
   readonly activeTool: ActiveToolId;
@@ -194,6 +151,32 @@ export function BoardCanvas({
   const [clearConfirmationOpen, setClearConfirmationOpen] = useState(false);
   const [clearError, setClearError] = useState<string | null>(null);
   const [stylusEraserActive, setStylusEraserActive] = useState(false);
+  const [textEdit, setTextEdit] = useState<{
+    readonly id: BoardObjectId;
+    readonly original: string;
+    readonly value: string;
+  } | null>(null);
+  const selectedText = selection.selectedEditableText;
+  const localText =
+    !readOnly &&
+    isSelectionToolId(activeTool) &&
+    plots.editor === null &&
+    solid3D.record === null &&
+    selection.state.interaction.kind === "idle" &&
+    !selection.selectedLocked &&
+    isEditableTextObject(selectedText) &&
+    selectedText.visible &&
+    selectedText.groupId === null
+      ? selectedText
+      : null;
+  // A changed selection, remote edit or revoked access invalidates this local draft.
+  const editingText =
+    textEdit !== null &&
+    localText?.id === textEdit.id &&
+    localText.text === textEdit.original
+      ? localText
+      : null;
+  if (textEdit !== null && editingText === null) setTextEdit(null);
   const registry = useMemo(
     () =>
       createDefaultKonvaRendererRegistry(
@@ -213,15 +196,16 @@ export function BoardCanvas({
   );
   const renderedScene = useMemo(
     () =>
-      eraserHiddenIds.size === 0
+      eraserHiddenIds.size === 0 && editingText === null
         ? scene
         : {
             ...scene,
             items: scene.items.filter(
-              ({ object }) => !eraserHiddenIds.has(object.id),
+              ({ object }) =>
+                !eraserHiddenIds.has(object.id) && object.id !== editingText?.id,
             ),
           },
-    [eraserHiddenIds, scene],
+    [editingText, eraserHiddenIds, scene],
   );
   const sceneItemsById = useMemo(
     () => new Map(scene.items.map((item) => [item.object.id, item])),
@@ -236,7 +220,7 @@ export function BoardCanvas({
             transforms: [],
           }))
         : []),
-      ...(drawing.preview === null
+      ...(drawing.preview === null || drawing.preview.kind === "drawing.text"
         ? []
         : [{ object: drawing.preview, transforms: [] }]),
       ...handwriting.previewItems,
@@ -326,7 +310,7 @@ export function BoardCanvas({
   }, [activeTool, drawing]);
   const transformableObjectIds =
     !readOnly && plots.editor === null && isSelectionToolId(activeTool)
-      ? selection.transformableObjectIds
+      ? selection.transformableObjectIds.filter((id) => id !== editingText?.id)
       : [];
   const lineEndpointObjectIds = useMemo(() => {
     if (
@@ -371,17 +355,13 @@ export function BoardCanvas({
   ]);
   const textPlacement =
     drawing.state.kind === "placing-text" ? drawing.state : null;
-  const textPlacementScreenPoint =
-    textPlacement === null
-      ? null
-      : {
-          x:
-            textPlacement.position.x * document.viewport.zoom +
-            document.viewport.offset.x,
-          y:
-            textPlacement.position.y * document.viewport.zoom +
-            document.viewport.offset.y,
-        };
+  const screenPoint = (point: Vec2): Vec2 => ({
+    x: point.x * scene.viewport.zoom + scene.viewport.offset.x,
+    y: point.y * scene.viewport.zoom + scene.viewport.offset.y,
+  });
+  const selectedTextBounds = selection.bounds.find(
+    ({ id }) => id === localText?.id,
+  )?.rect;
 
   useEffect(() => {
     if (!readOnly || textPlacement === null) return;
@@ -520,8 +500,12 @@ export function BoardCanvas({
         remoteCursors={remoteCursors}
         remoteInkPreviews={remoteInkPreviews}
         scene={renderedScene}
-        selectedObjectIds={selection.state.selectedObjectIds}
-        selectionBounds={selection.bounds}
+        selectedObjectIds={selection.state.selectedObjectIds.filter(
+          (id) => id !== editingText?.id,
+        )}
+        selectionBounds={selection.bounds.filter(
+          ({ id }) => id !== editingText?.id,
+        )}
         selectionLasso={selection.lasso}
         selectionMarquee={selection.marquee}
         selectionModeKey={isSelectionToolId(activeTool) ? activeTool : null}
@@ -529,22 +513,58 @@ export function BoardCanvas({
         transformableObjectIds={transformableObjectIds}
         wetInkStyle={wetInkStyle}
       />
-      {readOnly ||
-      textPlacement === null ||
-      textPlacementScreenPoint === null ? null : (
-        <InlineTextPlacementEditor
+      {!readOnly && textPlacement !== null ? (
+        <InlineBoardTextEditor
+          key={textPlacement.objectId}
+          label="Редактор текста на доске"
           onCancel={() => {
             interaction.activate(selectionToolId);
             announce("Ввод текста отменён");
           }}
           onChange={drawing.setTextDraft}
-          onCommit={() => {
+          onCommit={(value) => {
+            drawing.setTextDraft(value);
             drawing.commitTextPlacement();
           }}
-          screenPoint={textPlacementScreenPoint}
+          objectStyle={textPlacement.style}
+          screenPoint={screenPoint(textPlacement.position)}
+          zoom={scene.viewport.zoom}
           value={textPlacement.text}
         />
-      )}
+      ) : editingText !== null && textEdit !== null ? (
+        <InlineBoardTextEditor
+          key={editingText.id}
+          label="Редактирование текста на полотне"
+          onCancel={() => setTextEdit(null)}
+          onChange={(value) => setTextEdit({ ...textEdit, value })}
+          onCommit={(value) => {
+            selection.updateText(editingText.id, value, textEdit.original);
+            setTextEdit(null);
+          }}
+          objectStyle={editingText.style}
+          rotation={editingText.rotation}
+          scale={editingText.scale}
+          screenPoint={screenPoint(editingText.position)}
+          value={textEdit.value}
+          zoom={scene.viewport.zoom}
+        />
+      ) : localText !== null && selectedTextBounds !== undefined ? (
+        <BoardTextToolbar
+          onEdit={() =>
+            setTextEdit({
+              id: localText.id,
+              original: localText.text,
+              value: localText.text,
+            })
+          }
+          onStyleChange={selection.updateStyle}
+          screenPoint={screenPoint({
+            x: selectedTextBounds.x,
+            y: selectedTextBounds.y + selectedTextBounds.height + 12 / scene.viewport.zoom,
+          })}
+          style={localText.style}
+        />
+      ) : null}
       {contextMenu === null ? null : (
         <CanvasContextMenu
           canClear={!readOnly}
