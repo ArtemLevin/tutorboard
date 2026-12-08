@@ -389,7 +389,7 @@ describe("BoardSyncEngine", () => {
       const load = vi.spyOn(repository, "load");
       const save = vi
         .spyOn(repository, "saveSnapshot")
-        .mockImplementationOnce(async () => {
+        .mockImplementationOnce(() => {
           repository.recovery = {
             board: {
               ...repository.descriptor,
@@ -409,9 +409,9 @@ describe("BoardSyncEngine", () => {
                     schemaVersion: "1.6",
                   },
           };
-          throw Object.assign(new Error("Concurrent snapshot"), {
-            status: 409,
-          });
+          return Promise.reject(
+            Object.assign(new Error("Concurrent snapshot"), { status: 409 }),
+          );
         });
       const states: BoardSyncState[] = [];
       const engine = new BoardSyncEngine({

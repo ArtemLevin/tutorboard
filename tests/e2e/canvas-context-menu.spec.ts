@@ -29,7 +29,9 @@ test("uses the empty-canvas context menu for text, paste and clearing", async ({
   );
 
   await page.keyboard.press("Control+c");
-  await openMenuAt(580, 300);
+  // The text toolbar occupies the area immediately below the selected text.
+  // Use an unobstructed canvas point to exercise the actual canvas menu.
+  await openMenuAt(580, 440);
   await page.getByRole("menuitem", { name: "Вставить" }).click();
   await expect(page.getByTestId("object-count")).toHaveText("2 объекта");
 
