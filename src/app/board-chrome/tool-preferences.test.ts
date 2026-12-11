@@ -25,6 +25,7 @@ describe("drawing tool preferences", () => {
     expect(value.tools["drawing.pen"]).toMatchObject({
       opacity: 1,
       stroke: "#112233",
+      strokeStyle: "thin",
       strokeWidth: 1,
     });
   });
@@ -57,27 +58,57 @@ describe("drawing tool preferences", () => {
     },
   );
 
-  it("starts all drawing tools at width one even with saved preferences", () => {
+  it("starts fresh drawing tools with thin strokes at width one", () => {
+    const initial = readInitialDrawingToolPreferences(null);
+    for (const [tool, style] of Object.entries(initial.tools)) {
+      if (tool === "drawing.text") {
+        expect(style.stroke).toBeNull();
+        expect(style.strokeWidth).toBe(0);
+      } else {
+        expect(style).toMatchObject({ strokeStyle: "thin", strokeWidth: 1 });
+      }
+    }
+  });
+
+  it("resets saved stroke styles and widths while retaining other preferences", () => {
     const saved = normalizeDrawingToolPreferences({
       tools: {
-        "drawing.pen": { stroke: "#123456", strokeWidth: 7, opacity: 0.6 },
-        "drawing.line": { strokeWidth: 9 },
-        "drawing.rectangle": { strokeWidth: 4 },
+        "drawing.pen": {
+          stroke: "#123456",
+          strokeStyle: "hand-pen",
+          strokeWidth: 7,
+          opacity: 0.6,
+        },
+        "drawing.smart-ink": { strokeStyle: "marker", strokeWidth: 10 },
+        "drawing.line": { strokeStyle: "dashed", strokeWidth: 9 },
+        "drawing.rectangle": { strokeStyle: "thick", strokeWidth: 4 },
+        "drawing.ellipse": { strokeStyle: "wavy", strokeWidth: 5 },
+        "drawing.polygon": { strokeStyle: "oil-paint", strokeWidth: 18 },
+        "drawing.text": { fontSize: 32, fontWeight: "bold" },
       },
     });
     const storage = { getItem: () => JSON.stringify(saved) };
     const initial = readInitialDrawingToolPreferences(storage);
     for (const [tool, style] of Object.entries(initial.tools)) {
-      expect(style.strokeWidth).toBe(tool === "drawing.text" ? 0 : 1);
+      if (tool === "drawing.text") {
+        expect(style).toMatchObject({
+          strokeWidth: 0,
+          fontSize: 32,
+          fontWeight: "bold",
+        });
+      } else {
+        expect(style).toMatchObject({ strokeStyle: "thin", strokeWidth: 1 });
+      }
     }
     expect(initial.tools["drawing.pen"]).toMatchObject({
       stroke: "#123456",
       opacity: 0.6,
+      strokeStyle: "thin",
       strokeWidth: 1,
     });
     expect(
       readDrawingToolPreferences(storage).tools["drawing.line"],
-    ).toMatchObject({ strokeWidth: 9 });
+    ).toMatchObject({ strokeStyle: "dashed", strokeWidth: 9 });
   });
 
   it("round-trips versioned preferences without entering BoardDocument", () => {

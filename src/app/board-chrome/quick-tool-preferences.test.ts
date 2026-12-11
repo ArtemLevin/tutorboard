@@ -10,11 +10,11 @@ import {
 } from "./quick-tool-preferences";
 
 describe("quick tool preferences", () => {
-  it("uses width one for all factory pen presets", () => {
+  it("uses thin strokes at width one for all factory pen presets", () => {
     const result = normalizeQuickToolPreferences(null);
-    expect(result.penPresets.map(({ strokeWidth }) => strokeWidth)).toEqual([
-      1, 1, 1,
-    ]);
+    for (const preset of result.penPresets) {
+      expect(preset).toMatchObject({ strokeStyle: "thin", strokeWidth: 1 });
+    }
   });
 
   it("deduplicates favorites, ignores unknown tools, and enforces five-item limit", () => {
