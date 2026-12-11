@@ -52,13 +52,13 @@ export function defaultDrawingToolStyle(tool: DrawingToolId): ObjectStyle {
     case "drawing.pen":
       return {
         ...drawingStyleDefaults.pen,
-        strokeStyle: "hand-pen",
+        strokeStyle: "thin",
         strokeWidth: 1,
       };
     case "drawing.smart-ink":
       return {
         ...drawingStyleDefaults.smartInk,
-        strokeStyle: "hand-pen",
+        strokeStyle: "thin",
         strokeWidth: 1,
       };
     case "drawing.line":
@@ -203,17 +203,21 @@ export function writeDrawingToolPreferences(
   );
 }
 
-/** Start each board session at the default width, retaining other preferences. */
+/** Start each board session with the default stroke style and width. */
 export function readInitialDrawingToolPreferences(
   storage?: Pick<Storage, "getItem"> | null,
 ): DrawingToolPreferences {
   const preferences = readDrawingToolPreferences(storage);
   const tools = { ...preferences.tools };
   for (const tool of drawingToolIds) {
-    const style = tools[tool] ?? defaultDrawingToolStyle(tool);
+    const defaults = defaultDrawingToolStyle(tool);
+    const style = tools[tool] ?? defaults;
     tools[tool] = {
       ...style,
-      strokeWidth: defaultDrawingToolStyle(tool).strokeWidth,
+      strokeWidth: defaults.strokeWidth,
+      ...(defaults.strokeStyle === undefined
+        ? {}
+        : { strokeStyle: defaults.strokeStyle }),
     };
   }
   return { ...preferences, tools };

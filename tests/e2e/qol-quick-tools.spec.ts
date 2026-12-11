@@ -61,6 +61,9 @@ test("@smoke saves two pen styles, switches instantly, and keeps classic color s
     name: "Толщина инструмента",
   });
   await expect(width).toBeVisible();
+  const styleTrigger = page.getByRole("button", { name: /Стиль линии:/ });
+  await styleTrigger.click();
+  await page.getByRole("menuitemradio", { name: "Волнистая" }).click();
   await width.fill("4.5");
   await width.press("Tab");
   await page.getByRole("button", { name: "Стиль А" }).click();
@@ -69,6 +72,10 @@ test("@smoke saves two pen styles, switches instantly, and keeps classic color s
   await expect(width).toHaveValue("1");
   await page.getByRole("button", { name: "Применить стиль пера А" }).click();
   await expect(width).toHaveValue("4.5");
+  await expect(styleTrigger).toHaveAttribute(
+    "aria-label",
+    "Стиль линии: Волнистая",
+  );
   await page.keyboard.press("Shift+p");
   await expect(width).toHaveValue("1");
 
@@ -81,8 +88,18 @@ test("@smoke saves two pen styles, switches instantly, and keeps classic color s
   await page.reload();
   await expect(page.getByTestId("board-stage")).toBeVisible();
   await revealBoardToolDock(page);
+  await page.keyboard.press("p");
+  await expect(styleTrigger).toHaveAttribute(
+    "aria-label",
+    "Стиль линии: Тонкая",
+  );
+  await expect(width).toHaveValue("1");
   await page.getByRole("button", { name: "Применить стиль пера А" }).click();
   await expect(width).toHaveValue("4.5");
+  await expect(styleTrigger).toHaveAttribute(
+    "aria-label",
+    "Стиль линии: Волнистая",
+  );
   await page.getByRole("button", { name: "Применить стиль пера Б" }).click();
   await expect(width).toHaveValue("1");
   await expect(page.getByTestId("object-count")).toHaveText("0 объекта");
