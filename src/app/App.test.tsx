@@ -235,6 +235,28 @@ function chooseTool(menu: string, tool: string): void {
 }
 
 describe("App", () => {
+  it("opens a new board at maximum zoom and allows manual zoom changes", () => {
+    render(<App />);
+    expect(screen.getByTestId("mock-stage-camera")).toHaveTextContent("0,0,8");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Переместить камеру тест" }),
+    );
+    expect(screen.getByTestId("mock-stage-camera")).toHaveTextContent(
+      "321,-200,2",
+    );
+  });
+
+  it("preserves the viewport of a supplied board even when it is empty", () => {
+    const initialDocument = {
+      ...createInitialDocument(),
+      viewport: { offset: { x: 12, y: -34 }, zoom: 1.5 },
+    };
+    render(<App initialDocument={initialDocument} />);
+    expect(screen.getByTestId("mock-stage-camera")).toHaveTextContent(
+      "12,-34,1.5",
+    );
+  });
+
   it("composes the infinite canvas workspace", () => {
     render(<App />);
 

@@ -21,6 +21,7 @@ import {
 
 import {
   boardObjectId,
+  boardZoomBounds,
   batchBoardRenderItems,
   createBoardVisibilityIndex,
   createLineEndpointRotationTransform,
@@ -81,7 +82,6 @@ import {
 
 const emptySelectedObjectIds: readonly BoardObjectId[] = [];
 
-const zoomBounds = { minimum: 0.1, maximum: 8 } as const;
 const zoomStep = 1.08;
 const wheelCommitDelayMs = 120;
 const idleInkCacheLifetimeMs = 15_000;
@@ -2306,7 +2306,7 @@ export function BoardStage({
       currentViewport,
       pointer,
       requestedZoom,
-      zoomBounds,
+      boardZoomBounds,
     );
     if (!sameViewport(viewport, currentViewport)) {
       if (wheelSessionRef.current === null) {

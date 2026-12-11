@@ -25,6 +25,9 @@ export const identityTransform: Transform2D = {
   translation: { x: 0, y: 0 },
 };
 
+// Shared bounds for wheel zoom, fit-to-content and new-board initialization.
+export const boardZoomBounds = { minimum: 0.1, maximum: 8 } as const;
+
 export const defaultViewport: ViewportState = {
   offset: { x: 0, y: 0 },
   zoom: 1,

@@ -1,6 +1,6 @@
 import { canonicalBoardCommandJson } from "../../core/board/commands/codec/public";
 import {
-  createEmptyBoardDocument,
+  createNewBoardDocument,
   reduceBoardDocument,
   serializeBoardDocument,
   serializeBoardDocument14ForCompatibility,
@@ -838,7 +838,7 @@ export class BoardSyncEngine {
       let head: ConfirmedBoardHead | null = null;
       if (recovery.snapshot === null) {
         const createdAt = recovery.board.createdAt ?? this.#now();
-        const document = createEmptyBoardDocument({
+        const document = createNewBoardDocument({
           createdAt,
           id: this.#documentId,
           title:

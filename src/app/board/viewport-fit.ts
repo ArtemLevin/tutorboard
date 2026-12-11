@@ -1,8 +1,9 @@
-import type {
-  BoardObjectId,
-  BoardSceneReadModel,
-  Size2,
-  ViewportState,
+import {
+  boardZoomBounds,
+  type BoardObjectId,
+  type BoardSceneReadModel,
+  type Size2,
+  type ViewportState,
 } from "../../core/public";
 import {
   aggregateSelectionBounds,
@@ -11,7 +12,7 @@ import {
 } from "../../modules/selection/public";
 
 export const boardFitPaddingPx = 48;
-export const boardFitZoomBounds = { minimum: 0.1, maximum: 8 } as const;
+export const boardFitZoomBounds = boardZoomBounds;
 
 export function fitBoardViewport(
   bounds: Rect2 | null,

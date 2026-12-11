@@ -207,9 +207,11 @@ test("@smoke bounds and coalesces large static raster decoding", async ({
 
   const bounds = await stage.boundingBox();
   if (bounds === null) throw new Error("Expected board bounds.");
+  // The pasted images occupy the center and are staggered down/right.
+  // Open the canvas menu on the empty upper-left area at any initial zoom.
   await page.mouse.click(
-    bounds.x + bounds.width * 0.75,
-    bounds.y + bounds.height * 0.75,
+    bounds.x + bounds.width * 0.1,
+    bounds.y + bounds.height * 0.1,
     { button: "right" },
   );
   await page.getByRole("menuitem", { name: "Очистить холст" }).click();

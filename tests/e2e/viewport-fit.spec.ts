@@ -1,11 +1,19 @@
 import { expect, test } from "@playwright/test";
 
+import { revealBoardToolDock } from "./board-tool-dock.js";
+
 test("@smoke fits all board objects and then the current selection", async ({
   page,
 }) => {
   await page.goto("/");
   const stage = page.getByTestId("board-stage");
   await expect(stage).toBeVisible();
+  // Use a lower starting scale so both fit operations can change the zoom.
+  await revealBoardToolDock(page);
+  await page.getByRole("button", { name: "Настройки доски" }).click();
+  await page.getByRole("button", { name: "Центрировать доску" }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("viewport-zoom")).toHaveText("100%");
   const bounds = await stage.boundingBox();
   expect(bounds).not.toBeNull();
   if (bounds === null) throw new Error("Canvas has no bounds.");

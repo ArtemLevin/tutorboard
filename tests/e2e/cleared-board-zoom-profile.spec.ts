@@ -3,6 +3,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { expect, test, type Page, type Locator } from "@playwright/test";
 
 import { createDenseBoardDocument } from "../fixtures/dense-board.js";
+import { revealBoardToolDock } from "./board-tool-dock.js";
 
 interface ZoomProfile {
   readonly frameGapsMs: readonly number[];
@@ -143,6 +144,16 @@ test("@smoke clear/zoom frame probe", async ({
   await page.mouse.move(
     bounds.x + bounds.width * 0.5,
     bounds.y + bounds.height * 0.5,
+  );
+  // Compare all three phases at the established 1x starting scale.
+  await expect(page.getByTestId("viewport-zoom")).toHaveText("800%");
+  await revealBoardToolDock(page);
+  await page.getByRole("button", { name: "Настройки доски" }).click();
+  await page.getByRole("button", { name: "Центрировать доску" }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("viewport-zoom")).toHaveText("100%");
+  await expect(page.getByTestId("persistence-status")).toHaveText(
+    "Сохранено локально",
   );
   const empty = await profileZoom(page, stage);
   const heapAfterGc = async () => {

@@ -252,6 +252,7 @@ function proposal(
 
 function recognizeCircleAndPolygon(
   objects: readonly BoardObject[],
+  zoom: number,
 ): SmartInkCompositeProposal | null {
   if (objects.length !== 2) return null;
   const ellipse = objects.find(
@@ -265,7 +266,7 @@ function recognizeCircleAndPolygon(
   const radii = ellipseRadii(ellipse);
   const meanRadius = (radii.x + radii.y) / 2;
   if (
-    meanRadius < 8 ||
+    meanRadius * zoom < 8 ||
     Math.min(radii.x, radii.y) / Math.max(radii.x, radii.y) < 0.72
   ) {
     return null;
@@ -315,7 +316,8 @@ function recognizeCircleAndPolygon(
     inradius;
   const radiusError =
     Math.abs(inradius - meanRadius) / Math.max(inradius, meanRadius);
-  if (inradius < 8 || tangentError > 0.22 || radiusError > 0.3) return null;
+  if (inradius * zoom < 8 || tangentError > 0.22 || radiusError > 0.3)
+    return null;
   const kind =
     polygon.vertices.length === 3
       ? "circumscribed-triangle"
@@ -347,6 +349,7 @@ function recognizeCircleAndPolygon(
 
 function recognizeSphere(
   objects: readonly BoardObject[],
+  zoom: number,
 ): SmartInkCompositeProposal | null {
   if (
     objects.length !== 2 ||
@@ -365,7 +368,7 @@ function recognizeSphere(
   const innerRadius = ellipseRadii(inner);
   const scale = Math.max(outerRadius.x, outerRadius.y);
   if (
-    scale < 12 ||
+    scale * zoom < 12 ||
     Math.min(outerRadius.x, outerRadius.y) / scale < 0.72 ||
     distance(ellipseCenter(outer), ellipseCenter(inner)) > scale * 0.22 ||
     innerRadius.x / outerRadius.x < 0.55 ||
@@ -421,6 +424,7 @@ function dot(left: Vec2, right: Vec2): number {
 
 function recognizeMultiLineArrow(
   objects: readonly BoardObject[],
+  zoom: number,
 ): SmartInkCompositeProposal | null {
   if (objects.length !== 3) return null;
   const segments = objects
@@ -434,7 +438,7 @@ function recognizeMultiLineArrow(
   const shaft = segments[shaftIndex];
   if (shaft === undefined) return null;
   const shaftLength = lengths[shaftIndex] ?? 0;
-  if (shaftLength < 16) return null;
+  if (shaftLength * zoom < 16) return null;
   const wings = segments.filter((_, index) => index !== shaftIndex);
   if (wings.length !== 2) return null;
 
@@ -442,7 +446,7 @@ function recognizeMultiLineArrow(
     const start = reverse ? shaft.end : shaft.start;
     const tip = reverse ? shaft.start : shaft.end;
     const shaftVector = subtract(tip, start);
-    const tolerance = Math.max(8, shaftLength * 0.16);
+    const tolerance = Math.max(8 / zoom, shaftLength * 0.16);
     const endpoints: Vec2[] = [];
     let symmetryMinimum = Number.POSITIVE_INFINITY;
     let symmetryMaximum = 0;
@@ -633,6 +637,7 @@ function snapParallelFaces(
 
 function recognizeCylinder(
   objects: readonly BoardObject[],
+  zoom: number,
 ): SmartInkCompositeProposal | null {
   if (objects.length !== 4) return null;
   const ellipses = objects.filter(
@@ -655,7 +660,7 @@ function recognizeCylinder(
   const centerX = (top.position.x + bottom.position.x) / 2;
   const height = bottom.position.y - top.position.y;
   if (
-    radius.x < 10 ||
+    radius.x * zoom < 10 ||
     height < radius.y * 2 ||
     Math.abs(top.position.x - bottom.position.x) > radius.x * 0.28 ||
     Math.abs(topRadius.x - bottomRadius.x) > radius.x * 0.28
@@ -818,7 +823,10 @@ const recognizers = [
 
 export function proposeSmartInkComposite(
   recentObjects: readonly BoardObject[],
+  zoom = 1,
 ): SmartInkCompositeProposal | null {
+  // Absolute gesture-size thresholds are screen pixels; geometry stays in world units.
+  if (!Number.isFinite(zoom) || zoom <= 0) return null;
   const eligible = recentObjects.filter(
     (object) =>
       object.source.kind === "user" &&
@@ -829,7 +837,7 @@ export function proposeSmartInkComposite(
     if (eligible.length < size) continue;
     const suffix = eligible.slice(-size);
     for (const recognize of recognizers) {
-      const result = recognize(suffix);
+      const result = recognize(suffix, zoom);
       if (result !== null) return result;
     }
   }

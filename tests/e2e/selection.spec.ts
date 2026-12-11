@@ -5,6 +5,8 @@ import { rightDoubleClickAt } from "./coordinate-plot-interaction.js";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
+  // Screen gestures below are expressed in pixels; stored positions are world units.
+  await expect(page.getByTestId("viewport-zoom")).toHaveText("800%");
   await page.getByRole("button", { name: "Развернуть инструменты" }).hover();
   await expect(
     page.getByRole("application", { name: "Бесконечное полотно TutorBoard" }),
@@ -73,7 +75,7 @@ test("selects and moves an object with a zoom-independent world delta", async ({
 
   await expect(page.getByTestId("selection-count")).toHaveText("1 выбрано");
   await expect(page.getByTestId("first-object-position")).toHaveText(
-    "Объект: 370, 200",
+    "Объект: 46.25, 25",
   );
 });
 
@@ -265,12 +267,12 @@ test(
 
     await expect(page.getByTestId("selection-count")).toHaveText("2 выбрано");
     await expect(page.getByTestId("first-object-position")).toHaveText(
-      "Объект: 340, 190",
+      "Объект: 42.5, 23.75",
     );
 
     await page.keyboard.press("Control+z");
     await expect(page.getByTestId("first-object-position")).toHaveText(
-      "Объект: 300, 160",
+      "Объект: 37.5, 20",
     );
   },
 );
@@ -300,7 +302,7 @@ test("does not move a locked multi-selection from its aggregate gap", async ({
 
   await expect(page.getByTestId("selection-count")).toHaveText("2 выбрано");
   await expect(page.getByTestId("first-object-position")).toHaveText(
-    "Объект: 300, 160",
+    "Объект: 37.5, 20",
   );
 });
 
@@ -425,7 +427,7 @@ test(
       "false",
     );
     await expect(page.getByTestId("first-object-position")).toHaveText(
-      "Объект: 300, 360",
+      "Объект: 37.5, 45",
     );
     await expect(page.getByTestId("first-object-transform")).toHaveText(
       "Масштаб: 1, 1 · Поворот: 90°",
@@ -504,7 +506,7 @@ test(
       "false",
     );
     await expect(page.getByTestId("first-object-position")).toHaveText(
-      "Объект: 300, 360",
+      "Объект: 37.5, 45",
     );
     await expect(page.getByTestId("first-object-transform")).toHaveText(
       "Масштаб: 1, 1 · Поворот: 0°",
@@ -544,19 +546,27 @@ test(
     await page.mouse.click(nearLine.x, nearLine.y);
     await expect(page.getByTestId("selection-count")).toHaveText("1 выбрано");
 
-    await page.mouse.move(start.x, start.y);
-    await page.mouse.wheel(0, -100);
+    const stage = page.getByTestId("board-stage");
+    const position = page.getByTestId("first-object-position");
+    await expect(position).toHaveText("Объект: 37.5, 45");
 
-    const zoomedEnd = await stagePoint(page, 629.2, 410);
+    // A new board starts at the zoom ceiling. Zoom out around the fixed
+    // endpoint so the gesture actually changes the camera before rotation.
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.wheel(0, 100);
+    await expect(stage).toHaveAttribute("data-viewport-zoom", "7.4074");
+    await expect(position).toHaveText("Объект: 37.5, 45");
+
+    const zoomedEnd = await stagePoint(page, 370 + 240 / 1.08, 410);
     const target = await stagePoint(page, 370, 590);
     await page.mouse.move(zoomedEnd.x, zoomedEnd.y);
     await page.mouse.down();
     await page.mouse.move(target.x, target.y, { steps: 8 });
+    await expect(stage).toHaveAttribute("data-transforming", "true");
     await page.mouse.up();
 
-    await expect(page.getByTestId("first-object-position")).toHaveText(
-      "Объект: 300, 360",
-    );
+    await expect(stage).toHaveAttribute("data-transforming", "false");
+    await expect(position).toHaveText("Объект: 37.5, 45");
     await expect(page.getByTestId("first-object-transform")).toHaveText(
       "Масштаб: 1, 1 · Поворот: 90°",
     );
