@@ -14,6 +14,7 @@ test("uses the empty-canvas context menu for text, paste and clearing", async ({
     await expect(page.getByRole("menu", { name: "Меню холста" })).toBeVisible();
   };
 
+  await expect(page.getByTestId("viewport-zoom")).toHaveText("800%");
   await openMenuAt(360, 220);
   await expect(page.getByRole("menuitem", { name: "Вставить" })).toBeDisabled();
   await page.getByRole("menuitem", { name: "Текст" }).click();
@@ -25,7 +26,7 @@ test("uses the empty-canvas context menu for text, paste and clearing", async ({
   await expect(textEditor).toHaveCount(0);
   await expect(page.getByTestId("object-count")).toHaveText("1 объекта");
   await expect(page.getByTestId("first-object-position")).toHaveText(
-    "Объект: 360, 220",
+    "Объект: 45, 27.5",
   );
 
   await page.keyboard.press("Control+c");
