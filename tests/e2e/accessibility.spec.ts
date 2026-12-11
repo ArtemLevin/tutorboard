@@ -5,6 +5,7 @@ test("supports keyboard movement, shortcut help and focus restoration", async ({
   page,
 }) => {
   await page.goto("/");
+  await expect(page.getByTestId("viewport-zoom")).toHaveText("800%");
   await page.getByRole("button", { name: "Развернуть инструменты" }).hover();
   await expect(
     page.getByRole("toolbar", { name: "Инструменты доски" }),
@@ -24,7 +25,7 @@ test("supports keyboard movement, shortcut help and focus restoration", async ({
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("Shift+ArrowDown");
   await expect(page.getByTestId("first-object-position")).toHaveText(
-    "Объект: 301, 210",
+    "Объект: 38.5, 35",
   );
 
   await revealBoardToolDock(page);
