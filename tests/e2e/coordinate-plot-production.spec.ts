@@ -55,6 +55,7 @@ test("discovers, persists, restores, duplicates and exports a production coordin
   page,
 }) => {
   await resetLocalDatabase(page);
+  await expect(page.getByTestId("viewport-zoom")).toHaveText("800%");
   await page.getByRole("button", { name: "Развернуть инструменты" }).hover();
 
   const mathTools = page.getByRole("button", { name: "Математика" });

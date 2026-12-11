@@ -42,6 +42,7 @@ export interface UseCoordinatePlotControllerOptions {
   readonly onSelectPlot: (objectId: BoardObjectId) => void;
   readonly readOnly: boolean;
   readonly resolvePlacementCenter: () => Vec2;
+  readonly viewportZoom?: number;
 }
 
 export function useCoordinatePlotController({
@@ -50,6 +51,7 @@ export function useCoordinatePlotController({
   onSelectPlot,
   readOnly,
   resolvePlacementCenter,
+  viewportZoom = 1,
 }: UseCoordinatePlotControllerOptions) {
   const { commitCommand, createCommandMetadata, getDocument, setCommandError } =
     documentController;
@@ -104,6 +106,7 @@ export function useCoordinatePlotController({
     let parameterSequence = 0;
     const object = createDefaultCoordinatePlotObject({
       center: resolvePlacementCenter(),
+      viewportZoom,
       ids: {
         objectId: boardObjectId(`object:plot:${token}`),
         parameterId: () =>
@@ -123,6 +126,7 @@ export function useCoordinatePlotController({
     createCommandMetadata,
     onSelectPlot,
     resolvePlacementCenter,
+    viewportZoom,
   ]);
 
   const updateDraft = useCallback((definition: CoordinatePlotDefinition) => {

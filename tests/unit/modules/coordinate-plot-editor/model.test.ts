@@ -15,10 +15,11 @@ import {
   validateCoordinatePlotEditorDefinition,
 } from "../../../../src/modules/coordinate-plot-editor/public";
 
-function createPlot() {
+function createPlot(viewportZoom = 1) {
   let seriesIndex = 0;
   return createDefaultCoordinatePlotObject({
     center: { x: 400, y: 300 },
+    viewportZoom,
     ids: {
       objectId: boardObjectId("plot-editor-test"),
       parameterId: () => plotParameterId("parameter-test"),
@@ -46,6 +47,15 @@ describe("coordinate plot editor model", () => {
       step: 0.1,
     });
     expect(plot.position).toEqual({ x: 80, y: 90 });
+  });
+
+  it("keeps the inserted plot centered and screen-sized at 800% zoom", () => {
+    const plot = createPlot(8);
+
+    expect(plot.definition.size).toEqual({ height: 420, width: 640 });
+    expect(plot.scale).toEqual({ x: 0.125, y: 0.125 });
+    expect(plot.position).toEqual({ x: 360, y: 273.75 });
+    expect(plot.definition).toEqual(createPlot().definition);
   });
 
   it("adds series and parameters with stable local identities", () => {

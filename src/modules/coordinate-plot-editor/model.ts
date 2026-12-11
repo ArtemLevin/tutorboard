@@ -129,8 +129,12 @@ export function createRelationPlotSeries(
 export function createDefaultCoordinatePlotObject(input: {
   readonly center: Vec2;
   readonly ids: CoordinatePlotIdFactory;
+  readonly viewportZoom?: number;
 }): CoordinatePlotObject {
   const size = { height: 420, width: 640 } as const;
+  // Avoid a newly inserted plot spanning several screens at high board zoom.
+  // Keep the mathematical definition and its internal layout in local units.
+  const scale = 1 / Math.max(1, input.viewportZoom ?? 1);
   const defaultSeries = createExplicitPlotSeries(input.ids.seriesId(), 0);
   return {
     definition: {
@@ -171,11 +175,11 @@ export function createDefaultCoordinatePlotObject(input: {
     kind: "math.coordinate-plot",
     locked: false,
     position: {
-      x: input.center.x - size.width / 2,
-      y: input.center.y - size.height / 2,
+      x: input.center.x - (size.width * scale) / 2,
+      y: input.center.y - (size.height * scale) / 2,
     },
     rotation: 0,
-    scale: { x: 1, y: 1 },
+    scale: { x: scale, y: scale },
     source: { kind: "user" },
     style: {
       fill: "#ffffff",

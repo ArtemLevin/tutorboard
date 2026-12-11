@@ -750,6 +750,7 @@ export function App({
     onSelectPlot: selectCoordinatePlot,
     readOnly,
     resolvePlacementCenter,
+    viewportZoom: visibleViewport.zoom,
   });
 
   const eraser = useBoardEraserController({
