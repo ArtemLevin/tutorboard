@@ -144,7 +144,7 @@ async function uploadBoardMedia(
     })),
   ];
   let count = 0;
-  let revision = 0;
+  let revision = 1;
   for (let start = 0; start < items.length; start += 10) {
     const batch = items.slice(start, start + 10);
     // The real media menu closes after every file-selection event.
@@ -253,6 +253,15 @@ for (const scenario of selected) {
         };
       });
       const boardId = await boardForTeacher(page);
+      // Preserve the established 100% camera for comparable decode and frame metrics.
+      await revealBoardToolDock(page);
+      await page.getByRole("button", { name: "Настройки доски" }).click();
+      await page.getByRole("button", { name: "Центрировать доску" }).click();
+      await page.keyboard.press("Escape");
+      await expect(page.getByTestId("viewport-zoom")).toHaveText("100%");
+      await expect(page.getByTestId("persistence-status")).toHaveText(
+        "Синхронизировано · r1",
+      );
       const png = deterministicPng();
       const expectedObjects = scenario.images + scenario.gifs;
       const responses = {

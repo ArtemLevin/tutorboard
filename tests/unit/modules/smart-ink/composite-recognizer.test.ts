@@ -137,6 +137,23 @@ describe("Smart Ink composite recognizer", () => {
     ).toBeCloseTo(14);
   });
 
+  it("recognizes the same screen-sized sphere at maximum board zoom", () => {
+    const outer = ellipse({ x: 10, y: 20 }, { x: 8, y: 8 });
+    const equator = ellipse({ x: 10, y: 20 }, { x: 7, y: 2 });
+
+    expect(proposeSmartInkComposite([outer, equator], 1)).toBeNull();
+    const result = proposeSmartInkComposite([outer, equator], 8);
+    expect(result?.kind).toBe("sphere");
+    const replacement = result?.replacements.find(
+      (object) => object.id === equator.id,
+    );
+    expect(replacement?.kind).toBe("drawing.ellipse");
+    if (replacement?.kind === "drawing.ellipse") {
+      expect(replacement.radius.x).toBeCloseTo(7.2);
+      expect(replacement.radius.y).toBeCloseTo(2.24);
+    }
+  });
+
   it("completes cone and cylinder projections", () => {
     const cone = recognize([
       ellipse({ x: 0, y: 50 }, { x: 40, y: 10 }),

@@ -539,6 +539,7 @@ export function App({
     documentController,
     onInkPreviewChange: publishInkPreview,
     onTextInserted: handleTextInserted,
+    viewportZoom: visibleViewport.zoom,
   });
 
   useEffect(

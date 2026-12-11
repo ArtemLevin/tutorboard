@@ -54,6 +54,7 @@ export interface UseBoardDrawingControllerOptions {
   readonly documentController: BoardDocumentController;
   readonly onInkPreviewChange?: (preview: DrawingInkPreviewChange) => void;
   readonly onTextInserted: (objectId: BoardObjectId) => void;
+  readonly viewportZoom?: number;
 }
 
 export function useBoardDrawingController({
@@ -61,6 +62,7 @@ export function useBoardDrawingController({
   documentController,
   onInkPreviewChange,
   onTextInserted,
+  viewportZoom = 1,
 }: UseBoardDrawingControllerOptions) {
   const { commitCommand, createCommandMetadata, getDocument } =
     documentController;
@@ -108,7 +110,7 @@ export function useBoardDrawingController({
         const object = getDocument().objects[id];
         return object === undefined ? [] : [object];
       });
-      const composite = proposeSmartInkComposite(recentObjects);
+      const composite = proposeSmartInkComposite(recentObjects, viewportZoom);
       if (composite === null) return;
       const accepted = commitCommand(
         createAcceptSmartInkCompositeCommand(
@@ -121,7 +123,7 @@ export function useBoardDrawingController({
         setSmartInkNotice(null);
       }
     },
-    [commitCommand, createCommandMetadata, getDocument],
+    [commitCommand, createCommandMetadata, getDocument, viewportZoom],
   );
 
   const publishPenPreviewTransition = useCallback(
