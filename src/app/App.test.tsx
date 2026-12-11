@@ -237,9 +237,7 @@ function chooseTool(menu: string, tool: string): void {
 describe("App", () => {
   it("opens a new board at maximum zoom and allows manual zoom changes", () => {
     render(<App />);
-    expect(screen.getByTestId("mock-stage-camera")).toHaveTextContent(
-      "0,0,8",
-    );
+    expect(screen.getByTestId("mock-stage-camera")).toHaveTextContent("0,0,8");
     fireEvent.click(
       screen.getByRole("button", { name: "Переместить камеру тест" }),
     );
