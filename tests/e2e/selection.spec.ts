@@ -546,19 +546,27 @@ test(
     await page.mouse.click(nearLine.x, nearLine.y);
     await expect(page.getByTestId("selection-count")).toHaveText("1 выбрано");
 
-    await page.mouse.move(start.x, start.y);
-    await page.mouse.wheel(0, -100);
+    const stage = page.getByTestId("board-stage");
+    const position = page.getByTestId("first-object-position");
+    await expect(position).toHaveText("Объект: 37.5, 45");
 
-    const zoomedEnd = await stagePoint(page, 629.2, 410);
+    // A new board starts at the zoom ceiling. Zoom out around the fixed
+    // endpoint so the gesture actually changes the camera before rotation.
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.wheel(0, 100);
+    await expect(stage).toHaveAttribute("data-viewport-zoom", "7.4074");
+    await expect(position).toHaveText("Объект: 37.5, 45");
+
+    const zoomedEnd = await stagePoint(page, 370 + 240 / 1.08, 410);
     const target = await stagePoint(page, 370, 590);
     await page.mouse.move(zoomedEnd.x, zoomedEnd.y);
     await page.mouse.down();
     await page.mouse.move(target.x, target.y, { steps: 8 });
+    await expect(stage).toHaveAttribute("data-transforming", "true");
     await page.mouse.up();
 
-    await expect(page.getByTestId("first-object-position")).toHaveText(
-      "Объект: 37.5, 45",
-    );
+    await expect(stage).toHaveAttribute("data-transforming", "false");
+    await expect(position).toHaveText("Объект: 37.5, 45");
     await expect(page.getByTestId("first-object-transform")).toHaveText(
       "Масштаб: 1, 1 · Поворот: 90°",
     );
