@@ -256,7 +256,7 @@ test("teacher invitation guest collaboration access convergence and revoke", asy
       .click();
     await expect(guest.getByTestId("teacher-follow")).toHaveAttribute(
       "data-follow-zoom",
-      "1",
+      "8",
     );
     await expect(
       guest.getByRole("button", {
@@ -321,12 +321,12 @@ test("teacher invitation guest collaboration access convergence and revoke", asy
       .click();
     await expect(guest.getByTestId("teacher-follow")).toHaveAttribute(
       "data-follow-zoom",
-      "1",
+      "8",
     );
     const guestBounds = await guest.getByTestId("board-stage").boundingBox();
     if (guestBounds === null) throw new Error("Guest stage missing");
     await guest.mouse.move(guestBounds.x + 420, guestBounds.y + 310);
-    await guest.mouse.wheel(0, -160);
+    await guest.mouse.wheel(0, 160);
     await expect(
       guest.getByRole("button", { name: "Следовать за преподавателем" }),
     ).toBeVisible();
@@ -359,21 +359,21 @@ test("teacher invitation guest collaboration access convergence and revoke", asy
       .boundingBox();
     if (teacherBounds === null) throw new Error("Teacher stage missing");
     await teacher.mouse.move(teacherBounds.x + 450, teacherBounds.y + 320);
-    await teacher.mouse.wheel(0, -160);
+    await teacher.mouse.wheel(0, 160);
     await expect(teacher.getByTestId("board-stage")).toHaveAttribute(
       "data-viewport-zoom",
-      "1.0800",
+      "7.4074",
     );
     // Two teacher zoom events establish a viewport different from the guest's
     // independent camera; an OFF follower must remain completely stationary.
-    await teacher.mouse.wheel(0, -160);
+    await teacher.mouse.wheel(0, 160);
     await expect(teacher.getByTestId("board-stage")).toHaveAttribute(
       "data-viewport-zoom",
-      "1.1664",
+      "6.8587",
     );
     await expect(guest.getByTestId("board-stage")).toHaveAttribute(
       "data-viewport-zoom",
-      guestViewportBefore ?? "1.0000",
+      guestViewportBefore ?? "7.4074",
     );
 
     await guest
@@ -381,12 +381,12 @@ test("teacher invitation guest collaboration access convergence and revoke", asy
       .click();
     await expect(guest.getByTestId("board-stage")).toHaveAttribute(
       "data-viewport-zoom",
-      "1.1664",
+      "6.8587",
     );
-    await teacher.mouse.wheel(0, -160);
+    await teacher.mouse.wheel(0, 160);
     await expect(guest.getByTestId("board-stage")).toHaveAttribute(
       "data-viewport-zoom",
-      "1.2597",
+      "6.3507",
     );
     await guest
       .getByRole("button", { name: "Отключить следование за преподавателем" })
