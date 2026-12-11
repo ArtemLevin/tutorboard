@@ -574,6 +574,10 @@ describe("BoardSyncEngine", () => {
     ]);
 
     expect(repository.snapshots).toHaveLength(1);
+    expect(repository.snapshots[0]).toMatchObject({
+      document: { viewport: { offset: { x: 0, y: 0 }, zoom: 8 } },
+      revision: 0,
+    });
     expect(repository.pushed).toHaveLength(1);
     expect(repository.pushed[0]).toMatchObject({
       baseRevision: 0,

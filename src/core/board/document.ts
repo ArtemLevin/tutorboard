@@ -11,7 +11,11 @@ import type { BoardObject } from "./objects";
 import type { Solid3DRecord } from "../solid-3d/definitions";
 import type { Solid3DId } from "./identifiers";
 import type { Solid3DLearningAttempt } from "../solid-3d-learning/types";
-import { defaultViewport, type ViewportState } from "./primitives";
+import {
+  boardZoomBounds,
+  defaultViewport,
+  type ViewportState,
+} from "./primitives";
 import { isIsoTimestamp } from "./timestamps";
 
 export const boardDocument14SchemaVersion = "1.4" as const;
@@ -75,5 +79,16 @@ export function createEmptyBoardDocument(
     geometryImports: {},
     solidModels: {},
     solidLearningAttempts: {},
+  };
+}
+
+// A fresh user board starts fully zoomed in; neutral document seeds and
+// existing snapshots keep their original viewport.
+export function createNewBoardDocument(
+  input: CreateBoardDocumentInput,
+): BoardDocument {
+  return {
+    ...createEmptyBoardDocument(input),
+    viewport: { ...defaultViewport, zoom: boardZoomBounds.maximum },
   };
 }

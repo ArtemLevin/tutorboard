@@ -11,7 +11,7 @@ import {
 import {
   actorId,
   createBoardSceneSelector,
-  createEmptyBoardDocument,
+  createNewBoardDocument,
   documentId,
   screenToWorld,
   type ActorId,
@@ -214,7 +214,7 @@ export interface AppProps {
 // eslint-disable-next-line react-refresh/only-export-components
 export function createInitialDocument(): BoardDocument {
   const timestamp = new Date().toISOString();
-  return createEmptyBoardDocument({
+  return createNewBoardDocument({
     id: documentId("document:local-board"),
     title: "TutorBoard canvas",
     createdAt: timestamp,

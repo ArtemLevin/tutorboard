@@ -37,6 +37,7 @@ export {
   boardDocument16SchemaVersion,
   boardDocumentSchemaVersion,
   createEmptyBoardDocument,
+  createNewBoardDocument,
   type BoardDocument,
   type BoardDocument15,
   type BoardDocument16,
@@ -265,6 +266,7 @@ export {
   type BoardDocumentMigrationResult,
 } from "./board/migrations";
 export {
+  boardZoomBounds,
   defaultViewport,
   identityTransform,
   type Size2,

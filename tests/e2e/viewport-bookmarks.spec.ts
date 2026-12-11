@@ -9,8 +9,9 @@ test("@smoke bookmarks a viewport and restores it after reload", async ({
   await revealBoardToolDock(page);
   await expect(page.getByTestId("board-stage")).toBeVisible();
   await page.getByTestId("board-stage").hover();
-  await page.mouse.wheel(0, -430);
-  await expect(page.getByTestId("viewport-zoom")).not.toHaveText("100%");
+  await expect(page.getByTestId("viewport-zoom")).toHaveText("800%");
+  await page.mouse.wheel(0, 430);
+  await expect(page.getByTestId("viewport-zoom")).not.toHaveText("800%");
   const initialOffset = await page.getByTestId("viewport-offset").textContent();
   const initialZoom = await page.getByTestId("viewport-zoom").textContent();
 

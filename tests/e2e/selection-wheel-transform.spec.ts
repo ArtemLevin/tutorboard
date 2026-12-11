@@ -46,7 +46,7 @@ test("@smoke Alt-wheel scales selection, Shift-wheel rotates it, and plain wheel
     afterRotation ?? "",
   );
 
-  await page.mouse.wheel(0, -90);
+  await page.mouse.wheel(0, 90);
   await expect(stage).not.toHaveAttribute(
     "data-viewport-zoom",
     initialZoom ?? "1",

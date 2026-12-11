@@ -55,9 +55,12 @@ test("zooms at the pointer and keeps BoardDocument coordinates unchanged", async
     bounds.x + bounds.width * 0.7,
     bounds.y + bounds.height * 0.4,
   );
+  await expect(zoom).toHaveText("800%");
   await page.mouse.wheel(0, -320);
+  await expect(zoom).toHaveText("800%");
+  await page.mouse.wheel(0, 320);
 
-  await expect(zoom).not.toHaveText("100%");
+  await expect(zoom).not.toHaveText("800%");
   await expect(objectPosition).toHaveText(initialObjectPosition ?? "");
 });
 
