@@ -69,6 +69,7 @@ test("tutor and student share live previews, revisions, and reconnect recovery",
 
     await openBoard(tutor, documentId);
     await openBoard(student, documentId);
+    await revealBoardToolDock(tutor);
     await tutor.getByRole("button", { name: "Настройки доски" }).click();
     await expect(tutor.getByText("В комнате 2")).toBeVisible();
     await tutor.keyboard.press("Escape");
@@ -144,6 +145,7 @@ test("two clients edit styled text and recover persisted content after reconnect
     await openBoard(tutor, documentId, textLessonId);
     await openBoard(student, documentId, textLessonId);
 
+    await revealBoardToolDock(tutor);
     await tutor.keyboard.press("t");
     await tutor.getByRole("spinbutton", { name: "Размер шрифта" }).fill("18");
     await tutor
@@ -175,6 +177,7 @@ test("two clients edit styled text and recover persisted content after reconnect
     );
     await tutor.keyboard.press("v");
     await rightDoubleClickAt(tutor, point);
+    await revealBoardToolDock(tutor);
     const tutorEditor = tutor.getByRole("textbox", {
       name: "Редактор выбранного текста",
     });
@@ -196,6 +199,7 @@ test("two clients edit styled text and recover persisted content after reconnect
     );
     await student.keyboard.press("v");
     await rightDoubleClickAt(student, point);
+    await revealBoardToolDock(student);
     const studentEditor = student.getByRole("textbox", {
       name: "Редактор выбранного текста",
     });
