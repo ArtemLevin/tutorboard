@@ -1,6 +1,9 @@
 import type { RefObject } from "react";
 
-import { shortcutLabel } from "../shortcuts/board-shortcuts";
+import {
+  shortcutLabel,
+  strokeStyleShortcuts,
+} from "../shortcuts/board-shortcuts";
 
 export interface BoardShortcutsDialogProps {
   readonly dialogRef: RefObject<HTMLElement | null>;
@@ -62,6 +65,15 @@ export function BoardShortcutsDialog({
           <div>
             <dt>1 / 2 / 3 / 4 / 5</dt>
             <dd>Основные цвета активного инструмента</dd>
+          </div>
+          <div>
+            <dt>Shift+1 … Shift+9</dt>
+            <dd>
+              Стиль линии активного инструмента:{" "}
+              {strokeStyleShortcuts
+                .map(({ digit, label }) => `${digit} — ${label}`)
+                .join("; ")}
+            </dd>
           </div>
           <div>
             <dt>{shortcutLabel("pen.preset.toggle")}</dt>

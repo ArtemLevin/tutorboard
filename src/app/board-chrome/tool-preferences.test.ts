@@ -64,13 +64,14 @@ describe("drawing tool preferences", () => {
       if (tool === "drawing.text") {
         expect(style.stroke).toBeNull();
         expect(style.strokeWidth).toBe(0);
+        expect(style.fontSize).toBe(11);
       } else {
         expect(style).toMatchObject({ strokeStyle: "thin", strokeWidth: 1 });
       }
     }
   });
 
-  it("resets saved stroke styles and widths while retaining other preferences", () => {
+  it("resets stroke styles, widths and text size, preserving other settings", () => {
     const saved = normalizeDrawingToolPreferences({
       tools: {
         "drawing.pen": {
@@ -93,7 +94,7 @@ describe("drawing tool preferences", () => {
       if (tool === "drawing.text") {
         expect(style).toMatchObject({
           strokeWidth: 0,
-          fontSize: 32,
+          fontSize: 11,
           fontWeight: "bold",
         });
       } else {

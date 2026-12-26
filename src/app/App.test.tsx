@@ -737,6 +737,40 @@ describe("App", () => {
     expect(firstCommand.objects[0]?.points).toHaveLength(6);
   });
 
+  it("applies physical stroke-style shortcuts to the next drawing", () => {
+    const onCommandCommitted = vi.fn();
+    render(<App onCommandCommitted={onCommandCommitted} />);
+
+    fireEvent.keyDown(window, { code: "KeyL", key: "l" });
+    fireEvent.keyDown(window, {
+      code: "Digit2",
+      key: "@",
+      shiftKey: true,
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Завершить жест" }));
+    expect(onCommandCommitted.mock.calls.at(-1)?.[0]).toMatchObject({
+      objects: [{ style: { strokeStyle: "dashed", strokeWidth: 1 } }],
+    });
+
+    fireEvent.keyDown(window, { code: "Digit7", key: "?", shiftKey: true });
+    expect(
+      screen.queryByRole("dialog", { name: "Горячие клавиши" }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Завершить жест" }));
+    expect(onCommandCommitted.mock.calls.at(-1)?.[0]).toMatchObject({
+      objects: [{ style: { strokeStyle: "hand-pen" } }],
+    });
+
+    const width = screen.getByRole("spinbutton", {
+      name: "Толщина инструмента",
+    });
+    fireEvent.keyDown(width, { code: "Digit5", key: "%", shiftKey: true });
+    fireEvent.click(screen.getByRole("button", { name: "Завершить жест" }));
+    expect(onCommandCommitted.mock.calls.at(-1)?.[0]).toMatchObject({
+      objects: [{ style: { strokeStyle: "hand-pen" } }],
+    });
+  });
+
   it("uses an ephemeral laser pointer without changing the document", () => {
     render(<App />);
     const canvas = screen.getByRole("application", {

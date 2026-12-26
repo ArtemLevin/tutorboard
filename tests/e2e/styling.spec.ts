@@ -87,3 +87,37 @@ test("@smoke keeps numeric stroke width authoritative after style presets", asyn
   await page.getByRole("menuitemradio", { name: "Точка-пунктир" }).click();
   await expect(width).toHaveValue("3");
 });
+
+test("@smoke switches the active stroke style using Shift+number", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.getByTestId("board-stage")).toBeVisible();
+  await page.keyboard.press("p");
+  await revealBoardToolDock(page);
+
+  const style = page.getByRole("button", { name: /Стиль линии:/ });
+  const width = page.getByRole("spinbutton", { name: "Толщина инструмента" });
+
+  await page.keyboard.press("Shift+Digit2");
+  await expect(style).toHaveAttribute("data-stroke-style", "dashed");
+
+  await page.keyboard.press("Shift+Digit5");
+  await expect(style).toHaveAttribute("data-stroke-style", "thick");
+  await expect(width).toHaveValue("6");
+
+  await width.focus();
+  await page.keyboard.press("Shift+Digit1");
+  await expect(style).toHaveAttribute("data-stroke-style", "thick");
+  await width.blur();
+
+  await page.keyboard.press("Shift+Digit1");
+  await expect(style).toHaveAttribute("data-stroke-style", "thin");
+  await expect(width).toHaveValue("1");
+
+  await page.keyboard.press("2");
+  await expect(
+    page.getByRole("button", { name: "Цвет: Красный" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(style).toHaveAttribute("data-stroke-style", "thin");
+});

@@ -1,3 +1,5 @@
+import type { StrokeStyle } from "../../../core/public";
+
 export type BoardShortcutAction =
   | "tool.pan"
   | "tool.select"
@@ -21,7 +23,24 @@ export type BoardShortcutAction =
   | "color.2"
   | "color.3"
   | "color.4"
-  | "color.5";
+  | "color.5"
+  | `stroke-style.${StrokeStyle}`;
+
+export const strokeStyleShortcuts = [
+  { digit: 1, style: "thin", label: "Тонкая" },
+  { digit: 2, style: "dashed", label: "Пунктирная" },
+  { digit: 3, style: "dash-dot", label: "Точка-пунктир" },
+  { digit: 4, style: "wavy", label: "Волнистая" },
+  { digit: 5, style: "thick", label: "Толстая" },
+  { digit: 6, style: "hand-pencil", label: "Карандаш — скетчбук" },
+  { digit: 7, style: "hand-pen", label: "Ручка — скетчбук" },
+  { digit: 8, style: "marker", label: "Маркер" },
+  { digit: 9, style: "oil-paint", label: "Масляная кисть" },
+] as const satisfies readonly {
+  digit: number;
+  style: StrokeStyle;
+  label: string;
+}[];
 
 export interface BoardShortcutBinding {
   readonly action: BoardShortcutAction;
@@ -121,6 +140,13 @@ export const boardShortcutBindings: readonly BoardShortcutBinding[] = [
   { action: "color.3", code: "Digit3", display: "3", requiresWrite: true },
   { action: "color.4", code: "Digit4", display: "4", requiresWrite: true },
   { action: "color.5", code: "Digit5", display: "5", requiresWrite: true },
+  ...strokeStyleShortcuts.map(({ digit, style }) => ({
+    action: `stroke-style.${style}` as const,
+    code: `Digit${digit}`,
+    display: `Shift+${digit}`,
+    requiresWrite: true,
+    shift: true,
+  })),
 ];
 
 export interface BoardShortcutEventLike {
@@ -140,7 +166,7 @@ export interface ResolveBoardShortcutOptions {
 function legacyCodeFromKey(key: string | undefined): string | null {
   if (key === undefined || key.length !== 1) return null;
   if (/^[a-z]$/iu.test(key)) return `Key${key.toUpperCase()}`;
-  if (/^[1-5]$/u.test(key)) return `Digit${key}`;
+  if (/^[1-9]$/u.test(key)) return `Digit${key}`;
   return null;
 }
 
