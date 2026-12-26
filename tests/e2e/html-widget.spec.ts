@@ -8,7 +8,7 @@ async function openPlacement(page: Page) {
   await expect(page.getByLabel("Выделение области HTML-виджета")).toBeVisible();
 }
 
-test("creates an isolated live HTML frame, edits and persists its source", async ({
+test("@smoke creates an isolated live HTML frame, edits and persists its source", async ({
   page,
 }) => {
   await page.goto("/");
@@ -63,7 +63,7 @@ test("creates an isolated live HTML frame, edits and persists its source", async
   ).toBeVisible();
 });
 
-test("cancelled placement does not add an object", async ({ page }) => {
+test("@smoke cancelled placement does not add an object", async ({ page }) => {
   await page.goto("/");
   await openPlacement(page);
   await page.keyboard.press("Escape");
