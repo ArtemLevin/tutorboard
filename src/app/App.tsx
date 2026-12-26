@@ -317,7 +317,7 @@ export function App({
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [htmlWidgetPlacementOpen, setHtmlWidgetPlacementOpen] = useState(false);
-  const htmlWidgetViewport = useMemo(createHtmlWidgetViewportStore, []);
+  const htmlWidgetViewport = useMemo(() => createHtmlWidgetViewportStore(), []);
   // Shared writers require the corresponding server contract rollout first.
   const htmlWidgetsEnabled =
     historyEnabled || environment.features.sharedHtmlWidgets;

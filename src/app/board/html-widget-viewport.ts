@@ -6,13 +6,13 @@ export function createHtmlWidgetViewportStore() {
   const listeners = new Set<() => void>();
   return {
     getSnapshot: () => viewport,
-    subscribe(listener: () => void) {
+    subscribe: (listener: () => void) => {
       listeners.add(listener);
       return () => {
         listeners.delete(listener);
       };
     },
-    publish(next: ViewportState) {
+    publish: (next: ViewportState) => {
       if (viewport === next) return;
       viewport = next;
       for (const listener of listeners) listener();
