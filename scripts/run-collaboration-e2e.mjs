@@ -7,6 +7,7 @@ const env = {
   ...process.env,
   VITE_FEATURE_MEDIA_ASSET_IMPORT: "true",
   VITE_FEATURE_SERVER_SYNC: "true",
+  VITE_FEATURE_SHARED_HTML_WIDGETS: "true",
 };
 const executable = process.platform === "win32" ? "npm.cmd" : "npm";
 

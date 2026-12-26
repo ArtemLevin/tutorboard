@@ -1,5 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { rightDoubleClickAt } from "../e2e/coordinate-plot-interaction.js";
+import { revealBoardToolDock } from "../e2e/board-tool-dock.js";
 
 const lessonId = "20000000-0000-4000-8000-000000000001";
 const textLessonId = "20000000-0000-4000-8000-000000000005";
@@ -227,6 +228,116 @@ test("two clients edit styled text and recover persisted content after reconnect
     expect(journal).toContain('"fontFamily":"serif"');
     expect(journal).toContain('"fontSize":18');
     expect(journal).toContain('"fontWeight":"bold"');
+  } finally {
+    await tutorContext.close();
+    await studentContext.close();
+  }
+});
+
+test("two clients synchronize HTML source and keep execution local across reconnect and reload", async ({
+  browser,
+}, testInfo) => {
+  const htmlLessonId = "20000000-0000-4000-8000-000000000006";
+  const documentId = `document:${htmlLessonId}:html-${testInfo.retry}`;
+  const tutorContext = await browser.newContext();
+  const studentContext = await browser.newContext();
+  const initial = `<button onclick="this.textContent='Clicked'">Lesson widget</button>`;
+  const updated = "<h1>Updated shared HTML</h1>";
+  try {
+    await login(tutorContext, "collaboration-tutor@example.test");
+    await login(studentContext, "collaboration-student@example.test");
+    const tutor = await tutorContext.newPage();
+    const student = await studentContext.newPage();
+    await openBoard(tutor, documentId, htmlLessonId);
+    await openBoard(student, documentId, htmlLessonId);
+
+    await revealBoardToolDock(tutor);
+    await tutor.getByRole("button", { name: "Медиа" }).click();
+    await tutor.getByRole("menuitem", { name: "HTML-виджет" }).click();
+    const surface = tutor.getByLabel("Выделение области HTML-виджета");
+    await expect(surface).toBeVisible();
+    const bounds = await surface.boundingBox();
+    if (bounds === null)
+      throw new Error("Missing HTML widget placement surface");
+    const x = bounds.x + 180;
+    const y = bounds.y + 150;
+    await tutor.mouse.move(x, y);
+    await tutor.mouse.down();
+    await tutor.mouse.move(x + 350, y + 230, { steps: 4 });
+    await tutor.mouse.up();
+    const editor = tutor.getByRole("dialog", { name: "Редактор HTML-виджета" });
+    await editor.getByLabel("HTML-код").fill(initial);
+    await editor.getByRole("button", { name: "Сохранить и запустить" }).click();
+    const tutorFrame = tutor.frameLocator(
+      'iframe[title="Работающая HTML-страница"]',
+    );
+    const studentFrame = student.frameLocator(
+      'iframe[title="Работающая HTML-страница"]',
+    );
+    await expect(
+      tutorFrame.getByRole("button", { name: "Lesson widget" }),
+    ).toBeVisible();
+    await expect(tutor.getByTestId("persistence-status")).toHaveText(
+      "Синхронизировано · r1",
+    );
+    await expect(student.getByTestId("persistence-status")).toHaveText(
+      "Синхронизировано · r1",
+    );
+    await expect(student.getByTestId("object-count")).toHaveText("1 объекта");
+    await expect(
+      student.locator('iframe[title="Работающая HTML-страница"]'),
+    ).toHaveCount(0);
+
+    await tutorFrame.getByRole("button", { name: "Lesson widget" }).click();
+    await expect(
+      tutorFrame.getByRole("button", { name: "Clicked" }),
+    ).toBeVisible();
+    await student.keyboard.press("v");
+    await student.mouse.click(x + 100, y + 70);
+    await student.getByRole("button", { name: "Запустить HTML" }).click();
+    await expect(
+      studentFrame.getByRole("button", { name: "Lesson widget" }),
+    ).toBeVisible();
+
+    await studentContext.setOffline(true);
+    await expect(student.getByTestId("persistence-status")).toHaveText(
+      "Автономный режим",
+    );
+    await tutor.getByRole("button", { name: "Выйти из виджета" }).click();
+    await tutor.getByRole("button", { name: "Редактировать HTML" }).click();
+    await editor.getByLabel("HTML-код").fill(updated);
+    await editor.getByRole("button", { name: "Сохранить и запустить" }).click();
+    await expect(
+      tutorFrame.getByRole("heading", { name: "Updated shared HTML" }),
+    ).toBeVisible();
+    await expect(tutor.getByTestId("persistence-status")).toHaveText(
+      "Синхронизировано · r2",
+    );
+    await expect(
+      studentFrame.getByRole("button", { name: "Lesson widget" }),
+    ).toBeVisible();
+
+    await studentContext.setOffline(false);
+    await expect(student.getByTestId("persistence-status")).toHaveText(
+      "Синхронизировано · r2",
+    );
+    await expect(
+      student.locator('iframe[title="Работающая HTML-страница"]'),
+    ).toHaveCount(0);
+    await student.reload();
+    await expect(student.getByTestId("persistence-status")).toHaveText(
+      "Синхронизировано · r2",
+    );
+    await expect(student.getByTestId("object-count")).toHaveText("1 объекта");
+    await expect(
+      student.locator('iframe[title="Работающая HTML-страница"]'),
+    ).toHaveCount(0);
+    await student.keyboard.press("v");
+    await student.mouse.click(x + 100, y + 70);
+    await student.getByRole("button", { name: "Запустить HTML" }).click();
+    await expect(
+      studentFrame.getByRole("heading", { name: "Updated shared HTML" }),
+    ).toBeVisible();
   } finally {
     await tutorContext.close();
     await studentContext.close();

@@ -49,3 +49,13 @@ Typecheck, architecture, generated contract consistency, regression tests for
 serialization/validation, geometry and commands, and real-browser end-to-end
 placement, execution, isolation, edit, reload/explicit rerun and cancellation.
 Production release requires paired server/browser validation.
+
+### Paired integration gate
+
+The backend PR vendors the same board/v1 schema and pins the frontend commit
+containing the real collaboration E2E scenario. `npm run e2e:collaboration`
+builds with shared HTML writes enabled for this isolated test only. The scenario
+covers two authenticated clients, server revision acknowledgement, explicit local
+execution, unsynchronized JS state, offline source replacement, reconnect
+invalidation, and reload without executing stored HTML. Production writes remain
+gated until the paired release is verified.
