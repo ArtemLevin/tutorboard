@@ -286,6 +286,8 @@ export interface BoardStageProps {
   readonly selectionPreviewDelta?: Vec2 | null;
   readonly transformableObjectIds?: readonly BoardObjectId[];
   readonly wetInkStyle?: WetInkStyle | null;
+  readonly onViewportPreviewChange?:
+    ((viewport: ViewportState) => void) | undefined;
   readonly onViewportCommit: (viewport: ViewportState) => ViewportState | void;
   readonly onManualViewportInteraction?: (() => void) | undefined;
 }
@@ -465,6 +467,7 @@ export function BoardStage({
   onLineEndpointTransformPreview,
   onPanModeRequest,
   onViewportCommit,
+  onViewportPreviewChange,
   onManualViewportInteraction,
   onWorldPointerCancel,
   onWorldPointerFinish,
@@ -574,6 +577,11 @@ export function BoardStage({
     previewViewportRef.current = viewport;
     setRenderedPreviewViewport(viewport);
   }, []);
+  // DOM overlays must follow the actual rendered camera, including a gesture
+  // before the canonical viewport command is committed.
+  useLayoutEffect(() => {
+    onViewportPreviewChange?.(previewViewport);
+  }, [onViewportPreviewChange, previewViewport]);
   const [isPanning, setIsPanning] = useState(false);
   const [isDrawing, setIsDrawing] = useState(false);
   const [isSelecting, setIsSelecting] = useState(false);

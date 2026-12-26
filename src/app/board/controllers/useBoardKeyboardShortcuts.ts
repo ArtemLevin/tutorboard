@@ -56,6 +56,7 @@ export interface UseBoardKeyboardShortcutsOptions {
   readonly handwrittenFunctionsEnabled: boolean;
   readonly interaction: BoardInteractionRouter;
   readonly openShortcuts: () => void;
+  readonly onCreateHtmlWidget?: (() => void) | undefined;
   readonly onFitAll: () => void;
   readonly onFitSelection: () => void;
   readonly onTogglePenPreset: () => void;
@@ -91,6 +92,7 @@ export function useBoardKeyboardShortcuts({
   handwrittenFunctionsEnabled,
   interaction,
   openShortcuts,
+  onCreateHtmlWidget,
   onFitAll,
   onFitSelection,
   onTogglePenPreset,
@@ -188,6 +190,22 @@ export function useBoardKeyboardShortcuts({
       if (event.altKey || event.ctrlKey || event.metaKey || editing) return;
 
       const action = resolveBoardShortcut(event, { readOnly });
+      if (action === "widget.html.create") {
+        if (
+          onCreateHtmlWidget === undefined ||
+          event.defaultPrevented ||
+          event.isComposing ||
+          event.target instanceof HTMLSelectElement ||
+          settingsOpen ||
+          shortcutsOpen ||
+          geometryOpen ||
+          plots.editor !== null
+        )
+          return;
+        event.preventDefault();
+        onCreateHtmlWidget();
+        return;
+      }
       const strokeShortcut = strokeStyleShortcuts.find(
         ({ digit, style }) =>
           action === `stroke-style.${style}` ||
@@ -366,6 +384,7 @@ export function useBoardKeyboardShortcuts({
     handwrittenFunctionsEnabled,
     interaction,
     openShortcuts,
+    onCreateHtmlWidget,
     onFitAll,
     onFitSelection,
     onTogglePenPreset,

@@ -39,6 +39,7 @@ import {
   releaseClearedBoardImageResources,
   shouldResetBoardRenderResources,
 } from "./board/controllers/clear-resource-lifecycle";
+import { createHtmlWidgetViewportStore } from "./board/html-widget-viewport";
 import { HtmlWidgetWorkspace } from "./board/views/HtmlWidgetWorkspace";
 import { useBoardDocumentController } from "./board/controllers/useBoardDocumentController";
 import {
@@ -316,6 +317,7 @@ export function App({
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [htmlWidgetPlacementOpen, setHtmlWidgetPlacementOpen] = useState(false);
+  const htmlWidgetViewport = useMemo(createHtmlWidgetViewportStore, []);
   // Shared writers require the corresponding server contract rollout first.
   const htmlWidgetsEnabled =
     historyEnabled || environment.features.sharedHtmlWidgets;
@@ -904,6 +906,14 @@ export function App({
   const fitAll = useCallback(() => fitContent(false), [fitContent]);
   const fitSelection = useCallback(() => fitContent(true), [fitContent]);
 
+  const createHtmlWidget =
+    htmlWidgetsEnabled && !readOnly
+      ? () => {
+          interaction.activate(selectionToolId);
+          setHtmlWidgetPlacementOpen(true);
+        }
+      : undefined;
+
   useBoardKeyboardShortcuts({
     activeTool,
     clipboard,
@@ -920,6 +930,7 @@ export function App({
     handwrittenFunctionsEnabled: environment.features.handwrittenFunctions,
     interaction,
     openShortcuts: () => setShortcutsOpen(true),
+    onCreateHtmlWidget: createHtmlWidget,
     onFitAll: fitAll,
     onFitSelection: fitSelection,
     onTogglePenPreset: togglePenPreset,
@@ -1007,6 +1018,7 @@ export function App({
           onPointerHover={handlePointerHover}
           onTransformPreviewChange={publishTransformPreview}
           onViewportCommit={commitViewport}
+          onViewportPreviewChange={htmlWidgetViewport.publish}
           onManualViewportInteraction={
             followingTeacher ? stopTeacherFollow : undefined
           }
@@ -1019,18 +1031,18 @@ export function App({
           selection={selection}
           solid3D={solid3D}
         />
-        {activeTool === selectionToolId ? (
-          <HtmlWidgetWorkspace
-            key={document.id}
-            creationOpen={htmlWidgetPlacementOpen}
-            onCloseCreation={() => setHtmlWidgetPlacementOpen(false)}
-            scene={visibleScene}
-            documentController={documentController}
-            selection={selection}
-            enabled={htmlWidgetsEnabled}
-            readOnly={readOnly}
-          />
-        ) : null}
+        <HtmlWidgetWorkspace
+          key={document.id}
+          creationOpen={htmlWidgetPlacementOpen}
+          onCloseCreation={() => setHtmlWidgetPlacementOpen(false)}
+          scene={visibleScene}
+          viewportStore={htmlWidgetViewport}
+          documentController={documentController}
+          selection={selection}
+          selectionActive={activeTool === selectionToolId}
+          enabled={htmlWidgetsEnabled}
+          readOnly={readOnly}
+        />
         {teacherFollow !== undefined ? (
           <BoardTeacherFollowControls
             state={teacherFollow}
@@ -1092,14 +1104,7 @@ export function App({
             interaction={interaction}
             media={media}
             onCreatePlot={plots.create}
-            onCreateHtmlWidget={
-              htmlWidgetsEnabled
-                ? () => {
-                    interaction.activate(selectionToolId);
-                    setHtmlWidgetPlacementOpen(true);
-                  }
-                : undefined
-            }
+            onCreateHtmlWidget={createHtmlWidget}
             onExportPdfSnapshot={
               onExportPdfSnapshot === undefined
                 ? undefined

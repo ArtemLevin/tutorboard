@@ -1,7 +1,9 @@
 import {
   useEffect,
+  useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import {
@@ -18,6 +20,7 @@ import {
 import type { BoardDocumentController } from "../controllers/useBoardDocumentController";
 import type { BoardSelectionController } from "../controllers/useBoardSelectionController";
 import { htmlWidgetPlacement, type Placement } from "../html-widget-placement";
+import type { HtmlWidgetViewportStore } from "../html-widget-viewport";
 import "./HtmlWidgetWorkspace.css";
 
 function PlacementSurface({
@@ -229,13 +232,28 @@ function frameGeometry(item: BoardRenderItem, viewport: ViewportState) {
   // Bound viewport allocation even after an extreme zoom or object resize.
   const layoutWidth = Math.min(width, 2048);
   const layoutHeight = Math.min(height, 2048);
+  const fourth = { x: x.x + y.x - origin.x, y: x.y + y.y - origin.y };
+  const corners = [origin, x, y, fourth];
+  const left = Math.min(...corners.map((corner) => corner.x));
+  const top = Math.min(...corners.map((corner) => corner.y));
+  const right = Math.max(...corners.map((corner) => corner.x));
+  const bottom = Math.max(...corners.map((corner) => corner.y));
   return {
-    left: origin.x,
-    top: origin.y,
-    width: layoutWidth,
-    height: layoutHeight,
-    transform: `matrix(${(x.x - origin.x) / layoutWidth},${(x.y - origin.y) / layoutWidth},${(y.x - origin.x) / layoutHeight},${(y.y - origin.y) / layoutHeight},0,0)`,
-    opacity: object.style.opacity,
+    frame: {
+      left: origin.x,
+      top: origin.y,
+      width: layoutWidth,
+      height: layoutHeight,
+      transform: `matrix(${(x.x - origin.x) / layoutWidth},${(x.y - origin.y) / layoutWidth},${(y.x - origin.x) / layoutHeight},${(y.y - origin.y) / layoutHeight},0,0)`,
+      opacity: object.style.opacity,
+    },
+    actions:
+      right < 0 || bottom < 0
+        ? null
+        : {
+            left: Math.max(4, left),
+            top: Math.max(4, top - 32),
+          },
   };
 }
 
@@ -252,25 +270,32 @@ function RunningFrame({
 }) {
   const sent = useRef(false);
   const geometry = frameGeometry(item, viewport);
-  if (geometry === null) return null;
   return (
     <div
       className="html-widget-running"
       aria-label="Интерактивный режим HTML-виджета"
     >
-      <div className="html-widget-running-actions">
-        <span>HTML · интерактивный режим</span>
-        <button type="button" onClick={onClose}>
-          Выйти из виджета
-        </button>
-      </div>
+      {geometry?.actions == null ? null : (
+        <div className="html-widget-running-actions" style={geometry.actions}>
+          <button
+            type="button"
+            aria-label="Выйти из виджета"
+            onClick={onClose}
+            title="Остановить HTML и вернуться к рамке"
+          >
+            Остановить HTML
+          </button>
+        </div>
+      )}
       <iframe
         title="Работающая HTML-страница"
         className="html-widget-frame"
         sandbox="allow-scripts"
         referrerPolicy="no-referrer"
         src={`${import.meta.env.BASE_URL}assets/html-widget-runner.html`}
-        style={geometry}
+        // Keep the same browsing context even when zoom temporarily makes the
+        // frame too small to display. Runtime state must not be re-injected.
+        style={geometry?.frame ?? { display: "none" }}
         onLoad={(event) => {
           // A self-navigation must never receive the source again.
           if (sent.current) return;
@@ -285,51 +310,90 @@ function RunningFrame({
   );
 }
 
+interface RunningWidget {
+  readonly id: BoardObjectId;
+  readonly source: string;
+  readonly session: string;
+}
+
+const noViewportSubscription = () => () => undefined;
+const noViewportSnapshot = () => null;
+
 export function HtmlWidgetWorkspace({
   creationOpen,
   onCloseCreation,
   scene,
+  viewportStore,
   documentController,
   selection,
+  selectionActive,
   enabled,
   readOnly,
 }: {
   readonly creationOpen: boolean;
   readonly onCloseCreation: () => void;
   readonly scene: BoardSceneReadModel;
+  readonly viewportStore: HtmlWidgetViewportStore;
   readonly documentController: BoardDocumentController;
   readonly selection: BoardSelectionController;
+  readonly selectionActive: boolean;
   readonly enabled: boolean;
   readonly readOnly: boolean;
 }) {
   const [draft, setDraft] = useState<Draft | null>(null);
-  const [running, setRunning] = useState<{
-    id: BoardObjectId;
-    source: string;
-  } | null>(null);
+  const [running, setRunning] = useState<readonly RunningWidget[]>([]);
+  const observesViewport = creationOpen || running.length > 0;
+  const previewViewport = useSyncExternalStore(
+    observesViewport ? viewportStore.subscribe : noViewportSubscription,
+    observesViewport ? viewportStore.getSnapshot : noViewportSnapshot,
+  );
+  const viewport = previewViewport ?? scene.viewport;
+  const hasRunning = running.length > 0;
+  const items = useMemo(
+    () =>
+      new Map(
+        hasRunning
+          ? scene.items
+              .filter(
+                ({ object }) => object.kind === "widget.html" && object.visible,
+              )
+              .map((item) => [item.object.id, item])
+          : [],
+      ),
+    [hasRunning, scene.items],
+  );
   const selected =
     selection.selectedObjects.length === 1
       ? selection.selectedObjects[0]
       : undefined;
   const widget =
     selected?.kind === "widget.html" && selected.visible ? selected : null;
-  const runningItem =
-    running === null
-      ? undefined
-      : scene.items.find(
-          ({ object }) =>
-            object.id === running.id &&
-            object.visible &&
-            object.kind === "widget.html" &&
-            object.html === running.source,
-        );
-  // Revoked access, undo/delete, or a concurrent source edit invalidates drafts/runtime.
-  if (running !== null && (runningItem === undefined || creationOpen))
-    setRunning(null);
+  const live = running.flatMap((session) => {
+    const item = items.get(session.id);
+    return item?.object.kind === "widget.html" &&
+      item.object.html === session.source
+      ? [{ session, item }]
+      : [];
+  });
+  // Only an explicit run creates an execution session. Deletion, hiding or
+  // changing source retires that session; undo/import never re-executes it.
+  if (live.length !== running.length)
+    setRunning(live.map(({ session }) => session));
+  const run = (id: BoardObjectId, source: string) => {
+    const session = { id, source, session: crypto.randomUUID() };
+    setRunning((current) => [
+      ...current.filter((entry) => entry.id !== id),
+      session,
+    ]);
+  };
+  const stop = (id: BoardObjectId) => {
+    setRunning((current) => current.filter((entry) => entry.id !== id));
+  };
   if (
     draft !== null &&
     (readOnly ||
       !enabled ||
+      !selectionActive ||
       (draft.kind === "edit" && widget !== draft.original))
   )
     setDraft(null);
@@ -377,33 +441,32 @@ export function HtmlWidgetWorkspace({
     if (!result.ok) return result.error.message;
     selection.selectObject(object.id);
     setDraft(null);
-    setRunning({ id: object.id, source: html });
+    run(object.id, html);
     return null;
   };
   return (
     <>
       {creationOpen && enabled && !readOnly ? (
         <PlacementSurface
-          viewport={scene.viewport}
+          viewport={viewport}
           onCancel={onCloseCreation}
           onPlaced={(placement) => {
             onCloseCreation();
             setDraft({ kind: "new", placement });
-            setRunning(null);
           }}
         />
       ) : null}
-      {!creationOpen &&
-      draft === null &&
-      running === null &&
-      widget !== null ? (
+      {!creationOpen && draft === null && selectionActive && widget !== null ? (
         <div className="html-widget-toolbar">
-          <button
-            type="button"
-            onClick={() => setRunning({ id: widget.id, source: widget.html })}
-          >
-            Запустить HTML
-          </button>
+          {live.some(({ session }) => session.id === widget.id) ? (
+            <button type="button" onClick={() => stop(widget.id)}>
+              Остановить выбранный HTML
+            </button>
+          ) : (
+            <button type="button" onClick={() => run(widget.id, widget.html)}>
+              Запустить HTML
+            </button>
+          )}
           {!readOnly &&
           enabled &&
           !selection.selectedLocked &&
@@ -420,15 +483,15 @@ export function HtmlWidgetWorkspace({
       {draft === null || readOnly || !enabled ? null : (
         <Editor draft={draft} onCancel={() => setDraft(null)} onSave={save} />
       )}
-      {running !== null && runningItem !== undefined && !creationOpen ? (
+      {live.map(({ session, item }) => (
         <RunningFrame
-          key={running.id}
-          source={running.source}
-          item={runningItem}
-          viewport={scene.viewport}
-          onClose={() => setRunning(null)}
+          key={session.session}
+          source={session.source}
+          item={item}
+          viewport={viewport}
+          onClose={() => stop(session.id)}
         />
-      ) : null}
+      ))}
     </>
   );
 }

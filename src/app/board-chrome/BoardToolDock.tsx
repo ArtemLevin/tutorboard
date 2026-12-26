@@ -967,7 +967,7 @@ export function BoardToolDock(props: BoardToolDockProps) {
           {props.onCreateHtmlWidget === undefined || props.readOnly ? null : (
             <ActionMenuItem
               icon="</>"
-              label="HTML-виджет"
+              label={`HTML-виджет (${shortcutLabel("widget.html.create")})`}
               onClick={() => {
                 props.onCreateHtmlWidget?.();
                 setOpenMenu(null);

@@ -2,12 +2,12 @@
 .html-widget-running {
   position: absolute;
   inset: 0;
-  z-index: 20;
   overflow: hidden;
-  touch-action: none;
 }
 .html-widget-placement {
+  z-index: 24;
   cursor: crosshair;
+  touch-action: none;
 }
 .html-widget-placement-hint,
 .html-widget-running-actions,
@@ -37,16 +37,22 @@
   background: #286a5c19;
 }
 .html-widget-running {
-  z-index: 22;
+  z-index: 20;
+  pointer-events: none;
 }
 .html-widget-running-actions {
   z-index: 1;
+  pointer-events: auto;
+  padding: 2px;
+  top: auto;
+  left: auto;
 }
 .html-widget-frame {
   position: absolute;
   border: 0;
   background: white;
   transform-origin: 0 0;
+  pointer-events: auto;
 }
 .html-widget-editor {
   width: min(760px, 94vw);
@@ -101,4 +107,9 @@
 .html-widget-editor button:disabled {
   opacity: 0.5;
   cursor: default;
+}
+
+.html-widget-running-actions button {
+  padding: 4px 8px;
+  font-size: 11px;
 }

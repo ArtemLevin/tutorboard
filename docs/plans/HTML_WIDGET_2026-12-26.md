@@ -67,3 +67,22 @@ enforces the complete frontend quality gates, dependency audit, launcher
 tests and real browser tests in Chromium and Firefox before packaging.
 Keep the URL/port and browser profile fixed for durable local storage; export
 JSON to move boards between origins. Shared release gates stay unchanged.
+
+### Solo follow-up — 27 December 2026
+
+Physical W (Web) creates a widget through the same command as the media menu.
+The shortcut uses the common resolver, requires write capability, and ignores
+editing targets, system modifiers, repeats and blocking dialogs. The shortcut
+is discoverable in the menu and keyboard help.
+
+The workspace now stays mounted across tools. Each explicitly started widget
+owns an independent runtime session, and the canvas-wide overlay itself is
+pointer-transparent; only the iframe and its stop control receive interaction.
+A new placement can temporarily overlap the running frames without destroying
+their browsing contexts. The actual Konva preview camera is published to a
+local observable store for HTML overlays without rerendering the whole board
+on each gesture. Stop/delete/hide/source replacement removes only the affected
+session. Undo, import and reload never auto-execute saved code. The running
+frame is an opaque overlay, so stop it before transforming the frame itself;
+drawing elsewhere remains available. Dedicated E2E covers W and editor focus,
+parallel drawing, multiple running frames, live pan and undo/redo.
