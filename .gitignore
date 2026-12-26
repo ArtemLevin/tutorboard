@@ -15,3 +15,6 @@ tests/fixtures/smart-ink-corpus/local/
 
 !.env.example
 tests/fixtures/smart-ink-glyph-corpus/local/
+
+__pycache__/
+*.pyc

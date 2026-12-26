@@ -49,3 +49,21 @@ Typecheck, architecture, generated contract consistency, regression tests for
 serialization/validation, geometry and commands, and real-browser end-to-end
 placement, execution, isolation, edit, reload/explicit rerun and cancellation.
 Production release requires paired server/browser validation.
+
+## Solo release — approved 26 December 2026
+
+Ship Phase 1 separately on `release/html-widget-solo-20261226`, derived from
+the local-widget implementation before the paired integration commits. The
+existing public and private shared-board PRs remain independent and gated;
+this branch must never be used to replace the production shared-board image.
+
+`npm run build:solo` explicitly disables server sync, shared HTML writes,
+remote formula recognition, remote GeometryOS and server-managed media.
+Full local profile, IndexedDB, local media, history and interactive widgets
+are retained. The Python static launcher publishes only the built files on
+127.0.0.1:4178 with distinct board/runner CSP and rejects foreign Host headers,
+directory listings, traversal, and server API routes. The dedicated workflow
+enforces the complete frontend quality gates, dependency audit, launcher
+tests and real browser tests in Chromium and Firefox before packaging.
+Keep the URL/port and browser profile fixed for durable local storage; export
+JSON to move boards between origins. Shared release gates stay unchanged.

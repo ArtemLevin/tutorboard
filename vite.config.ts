@@ -53,6 +53,7 @@ export default defineConfig({
       "**/node_modules/**",
       "tests/e2e/**",
       "tests/fullstack/**",
+      "tests/solo/**",
       "tests/live/**",
     ],
     setupFiles: ["./src/test/setup.ts"],
