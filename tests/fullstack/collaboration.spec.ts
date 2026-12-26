@@ -2,8 +2,27 @@ import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { rightDoubleClickAt } from "../e2e/coordinate-plot-interaction.js";
 import { revealBoardToolDock } from "../e2e/board-tool-dock.js";
 
-const lessonId = "20000000-0000-4000-8000-000000000001";
-const textLessonId = "20000000-0000-4000-8000-000000000005";
+// Each lesson owns exactly one board. The isolated backend seeds a second
+// lesson per case for Playwright's configured CI retry.
+const drawingLessons = [
+  "20000000-0000-4000-8000-000000000001",
+  "20000000-0000-4000-8000-000000000101",
+] as const;
+const textLessons = [
+  "20000000-0000-4000-8000-000000000005",
+  "20000000-0000-4000-8000-000000000105",
+] as const;
+const htmlLessons = [
+  "20000000-0000-4000-8000-000000000006",
+  "20000000-0000-4000-8000-000000000106",
+] as const;
+
+function lessonForRetry(lessons: readonly string[], retry: number): string {
+  const lesson = lessons[retry];
+  if (lesson === undefined)
+    throw new Error(`Missing isolated lesson for retry ${retry}`);
+  return lesson;
+}
 const password = "collaboration-e2e-password";
 
 async function login(context: BrowserContext, email: string): Promise<void> {
@@ -28,7 +47,7 @@ async function login(context: BrowserContext, email: string): Promise<void> {
 async function openBoard(
   page: Page,
   documentId: string,
-  currentLessonId = lessonId,
+  currentLessonId: string,
 ): Promise<void> {
   await page.goto(
     `/?lessonId=${encodeURIComponent(currentLessonId)}&documentId=${encodeURIComponent(documentId)}#/board`,
@@ -58,6 +77,7 @@ async function draw(
 test("tutor and student share live previews, revisions, and reconnect recovery", async ({
   browser,
 }, testInfo) => {
+  const lessonId = lessonForRetry(drawingLessons, testInfo.retry);
   const documentId = `document:${lessonId}:attempt-${testInfo.retry}`;
   const tutorContext = await browser.newContext();
   const studentContext = await browser.newContext();
@@ -67,8 +87,8 @@ test("tutor and student share live previews, revisions, and reconnect recovery",
     const tutor = await tutorContext.newPage();
     const student = await studentContext.newPage();
 
-    await openBoard(tutor, documentId);
-    await openBoard(student, documentId);
+    await openBoard(tutor, documentId, lessonId);
+    await openBoard(student, documentId, lessonId);
     await revealBoardToolDock(tutor);
     await tutor.getByRole("button", { name: "Настройки доски" }).click();
     await expect(tutor.getByText("В комнате 2")).toBeVisible();
@@ -130,6 +150,7 @@ test("tutor and student share live previews, revisions, and reconnect recovery",
 test("two clients edit styled text and recover persisted content after reconnect", async ({
   browser,
 }, testInfo) => {
+  const textLessonId = lessonForRetry(textLessons, testInfo.retry);
   const documentId = `document:${textLessonId}:typography-${testInfo.retry}`;
   const tutorContext = await browser.newContext();
   const studentContext = await browser.newContext();
@@ -214,6 +235,10 @@ test("two clients edit styled text and recover persisted content after reconnect
     await expect(tutor.getByTestId("persistence-status")).toHaveText(
       "Синхронизировано · r3",
     );
+    // The hover-only dock may close while the other browser is active.
+    // Reopen it without changing selection; the existing editor must expose
+    // the remote value at the acknowledged revision.
+    await revealBoardToolDock(tutor);
     await expect(
       tutor.getByRole("textbox", {
         name: "Редактор выбранного текста",
@@ -241,7 +266,7 @@ test("two clients edit styled text and recover persisted content after reconnect
 test("two clients synchronize HTML source and keep execution local across reconnect and reload", async ({
   browser,
 }, testInfo) => {
-  const htmlLessonId = "20000000-0000-4000-8000-000000000006";
+  const htmlLessonId = lessonForRetry(htmlLessons, testInfo.retry);
   const documentId = `document:${htmlLessonId}:html-${testInfo.retry}`;
   const tutorContext = await browser.newContext();
   const studentContext = await browser.newContext();
