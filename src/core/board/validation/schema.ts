@@ -26,6 +26,9 @@ import { isValidIdentifier } from "../identifiers";
 import {
   boardObjectKinds,
   boardObjectKinds14,
+  boardObjectKinds15,
+  maximumHtmlWidgetSourceLength,
+  maximumHtmlWidgetDimension,
   embeddedImageMimeTypes,
   mediaAssetMimeTypes,
   strokeStyles,
@@ -502,7 +505,26 @@ const objectSchema15 = z.discriminatedUnion("kind", [
   svgObjectSchema,
   coordinatePlotObjectSchema,
 ]);
+const htmlWidgetObjectSchema = z
+  .object({
+    ...objectBase,
+    kind: z.literal("widget.html"),
+    html: z
+      .string()
+      .min(1)
+      .max(maximumHtmlWidgetSourceLength)
+      .refine((value) => value.trim().length > 0),
+    size: z
+      .object({
+        width: finiteNumberSchema.positive().max(maximumHtmlWidgetDimension),
+        height: finiteNumberSchema.positive().max(maximumHtmlWidgetDimension),
+      })
+      .strict(),
+    source: z.object({ kind: z.literal("user") }).strict(),
+  })
+  .strict();
 const objectSchema16 = z.discriminatedUnion("kind", [
+  htmlWidgetObjectSchema,
   penStrokeSchema,
   lineSchema,
   rectangleSchema,
@@ -1131,4 +1153,4 @@ export const knownBoardObjectKinds10 = new Set<string>([
 ]);
 export const knownBoardObjectKinds14 = new Set<string>(boardObjectKinds14);
 export const knownBoardObjectKinds = new Set<string>(boardObjectKinds);
-export const knownBoardObjectKinds15 = knownBoardObjectKinds;
+export const knownBoardObjectKinds15 = new Set<string>(boardObjectKinds15);

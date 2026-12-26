@@ -61,6 +61,7 @@ const environment: AppEnvironment = {
     handwrittenFunctions: true,
     mathInkRecognition: true,
     mediaAssetImport: false,
+    sharedHtmlWidgets: false,
     serverSync: false,
     smartInk: true,
     smartInkDiagnostics: true,

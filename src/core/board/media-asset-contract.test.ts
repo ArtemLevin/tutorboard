@@ -86,8 +86,8 @@ function invalidMediaDocument(patch: Record<string, unknown>): unknown {
 describe("BoardDocument 1.5 media asset activation", () => {
   it("activates media.asset while preserving the 1.4 object-kind set", () => {
     expect(boardObjectKinds14).not.toContain("media.asset");
-    expect(boardObjectKinds).toEqual([...boardObjectKinds14, "media.asset"]);
-    expect(boardObjectKinds15).toEqual(boardObjectKinds);
+    expect(boardObjectKinds15).toEqual([...boardObjectKinds14, "media.asset"]);
+    expect(boardObjectKinds).toEqual([...boardObjectKinds15, "widget.html"]);
   });
 
   it("keeps image.embedded MIME support unchanged", () => {

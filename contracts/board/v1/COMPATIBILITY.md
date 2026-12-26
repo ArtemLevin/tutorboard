@@ -8,6 +8,7 @@
 | 3D learning attempts | `core.solid-3d-learning.*` | BoardDocument 1.4+ | board/v1.4 reader |
 | Media asset references | object-bearing `core.*` commands | BoardDocument 1.5+ | board/v1.5 reader; persistence gated until media authority |
 | Single-tap ink dots | `drawing.pen-stroke` with one Vector Ink sample | BoardDocument 1.6+ | board/v1.6 reader |
+| HTML widgets | object-bearing `core.*` commands | 1.6 reader with `widget.html` support | coordinated reader rollout required; shared writes disabled in initial UI |
 | Grouped object replacement | `core.objects.batch-replace` | BoardCommandEnvelope 1.7+ | board/v1.7 reader |
 
 `core.objects.replace` carries complete original and replacement snapshots.

@@ -253,6 +253,41 @@ const renderers: readonly KonvaObjectRenderer[] = [
     },
   },
   {
+    kind: "widget.html",
+    render(object, context) {
+      const widget = expectKind(object, "widget.html");
+      return (
+        <Group
+          {...commonTransformProps(widget)}
+          name="board-transform-target"
+          opacity={widget.style.opacity}
+        >
+          <Rect
+            width={widget.size.width}
+            height={widget.size.height}
+            fill="#ffffff"
+            stroke="#87908b"
+            strokeWidth={1 / context.zoom}
+          />
+          <Text
+            text="</>  HTML"
+            width={widget.size.width}
+            height={widget.size.height}
+            align="center"
+            verticalAlign="middle"
+            fill="#343a36"
+            fontSize={Math.min(
+              14 / context.zoom,
+              widget.size.width / 7,
+              widget.size.height / 2,
+            )}
+            listening={false}
+          />
+        </Group>
+      );
+    },
+  },
+  {
     kind: "drawing.rectangle",
     render(object) {
       const rectangle = expectKind(object, "drawing.rectangle");

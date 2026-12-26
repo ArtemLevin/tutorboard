@@ -91,6 +91,7 @@ function localSelectionPath(object: BoardObject): SelectionPath {
     case "drawing.rectangle":
     case "math.coordinate-plot":
     case "image.embedded":
+    case "widget.html":
     case "media.asset":
     case "svg-import.svg":
       return {
@@ -440,6 +441,7 @@ function selectableInterior(object: BoardObject): boolean {
     object.kind === "drawing.text" ||
     object.kind === "image.embedded" ||
     object.kind === "media.asset" ||
+    object.kind === "widget.html" ||
     object.kind === "svg-import.svg" ||
     object.kind === "math.coordinate-plot"
   );

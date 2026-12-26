@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'">
+  <title>HTML-виджет</title>
+</head>
+<body>
+<script>
+  // The host creates this document with sandbox="allow-scripts". Never run
+  // source in the board's origin, and never accept messages after activation.
+  function receiveSource(event) {
+    if (window.origin !== "null" || window.parent === window || event.source !== window.parent) return;
+    const message = event.data;
+    if (message?.kind !== "tutorboard.html-widget.run" ||
+        typeof message.html !== "string" || message.html.length > 100000) return;
+    window.removeEventListener("message", receiveSource);
+    document.open();
+    document.write(message.html);
+    document.close();
+  }
+  window.addEventListener("message", receiveSource);
+</script>
+</body>
+</html>

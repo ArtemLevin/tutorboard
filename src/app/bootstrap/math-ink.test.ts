@@ -15,6 +15,7 @@ function environment(
       handwrittenFunctions: true,
       mathInkRecognition: false,
       mediaAssetImport: false,
+      sharedHtmlWidgets: false,
       serverSync: false,
       smartInk: true,
       smartInkDiagnostics: true,
