@@ -9,7 +9,7 @@ import {
   type HtmlWidgetObject,
 } from "../../../src/core/public";
 import { selectTopObjectIdNearPoint } from "../../../src/modules/selection/public";
-import { htmlWidgetPlacement } from "../../../src/app/board/views/HtmlWidgetWorkspace";
+import { htmlWidgetPlacement } from "../../../src/app/board/html-widget-placement";
 import { emptyDocument, metadata, rectangle } from "./helpers";
 
 function widget(): HtmlWidgetObject {
