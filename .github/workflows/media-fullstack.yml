@@ -31,7 +31,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  statuses: read
 
 concurrency:
   group: media-fullstack-${{ github.ref }}
@@ -41,70 +41,26 @@ jobs:
   media-fullstack:
     name: Real backend media upload (${{ matrix.browser }})
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 5
     strategy:
       fail-fast: false
       matrix:
         browser: [chromium, firefox]
     steps:
-      - name: Check out TutorBoard
-        uses: actions/checkout@v7
-
-      - name: Check out pinned backend media contract
-        uses: actions/checkout@v7
-        with:
-          repository: ArtemLevin/tutor-assistant-web
-          ref: e4a9919acaf87bb2eafd9ba27ddc221ee4a8c536
-          path: tutor-assistant-web
-
-      - name: Set up Node
-        uses: actions/setup-node@v6
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-
-      - name: Install frontend
-        run: npm ci
-
-      - name: Set up backend Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-
-      - name: Set up uv
-        uses: astral-sh/setup-uv@v7
-
-      - name: Install locked backend
-        working-directory: tutor-assistant-web
-        run: uv sync --frozen --extra dev
-
-      - name: Install browser
-        run: npx playwright install --with-deps ${{ matrix.browser }}
-
-      - name: Build isolated asset-enabled board
+      - name: Require authenticated private paired CI evidence
         env:
-          VITE_APP_PROFILE: board
-          VITE_APP_STAGE: production
-          VITE_FEATURE_MEDIA_ASSET_IMPORT: "true"
-        run: npm run build
-
-      - name: Exercise real backend media, guest sync and resource lifecycle
-        env:
-          TUTOR_ASSISTANT_WEB_ROOT: ${{ github.workspace }}/tutor-assistant-web
+          GH_TOKEN: ${{ github.token }}
+          FRONTEND_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PROOF_CONTEXT: tutorboard/private-paired-fullstack
         run: |
-          set -o pipefail
-          npm run e2e:media-fullstack -- \
-            --project=${{ matrix.browser }} \
-            --retries=0 \
-            --trace=retain-on-failure 2>&1 | tee media-fullstack.log
-
-      - name: Upload failure diagnostics
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: media-fullstack-${{ matrix.browser }}-${{ github.sha }}
-          path: |
-            media-fullstack.log
-            test-results/
-          if-no-files-found: ignore
-          retention-days: 7
+          set -euo pipefail
+          [[ "$FRONTEND_SHA" =~ ^[0-9a-f]{40}$ ]]
+          # The API lists statuses newest first. An earlier success must
+          # never override a newer pending/failure (or a forged issuer).
+          response=$(gh api --paginate "repos/ArtemLevin/tutorboard/commits/${FRONTEND_SHA}/statuses?per_page=100" | jq -cs 'add // []')
+          proof=$(jq -c --arg context "$PROOF_CONTEXT" '[.[] | select(.context == $context)] | first // null' <<< "$response")
+          if ! jq -e '(.state == "success") and ((.creator.login // "" | ascii_downcase) == "artemlevin") and ((.target_url // "") | test("^https://github[.]com/ArtemLevin/tutor-assistant-web/actions/runs/[0-9]+$"))' <<< "$proof" >/dev/null; then
+            echo "::error::No successful trusted private paired proof for exact frontend commit ${FRONTEND_SHA}. Run the private backend paired workflow for its approved source pin."
+            exit 1
+          fi
+          echo "Verified private paired proof: $(jq -r '.target_url' <<< "$proof")"

@@ -59,3 +59,24 @@ covers two authenticated clients, server revision acknowledgement, explicit loca
 execution, unsynchronized JS state, offline source replacement, reconnect
 invalidation, and reload without executing stored HTML. Production writes remain
 gated until the paired release is verified.
+
+### Private paired gates and release order
+
+The public repository must not check out the private backend. Its existing
+media, teacher/guest, and asset baseline gates now require a successful commit
+status for the exact frontend SHA, published by the owner from the private
+backend `TutorBoard private paired contracts` workflow. The private workflow
+runs both Chromium and Firefox against the exact approved frontend contract
+pin, plus the Chromium standalone and asset-baseline workloads. A manual
+full workload requires a separate full proof from the same private run.
+No backend source or failure trace is uploaded to the public repository.
+
+The private workflow publishes status metadata only from trusted backend
+`main` (push or manual dispatch), using a fine-grained token scoped to the
+public frontend's Commit statuses permission, stored as
+`TUTORBOARD_STATUS_TOKEN` in the private backend. No token is exposed to the
+frontend test jobs. The public gates fail closed until this proof is present;
+rerun their failed jobs after the private main run succeeds. Frontend PRs
+must pair with an approved backend source pin; after merging a frontend PR,
+repin the actual merged SHA before promoting the release. Preserve the existing
+production feature flag until the new paired release and staging are verified.

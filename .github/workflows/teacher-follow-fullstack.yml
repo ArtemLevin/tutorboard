@@ -13,44 +13,27 @@ on:
       - .github/workflows/teacher-follow-fullstack.yml
   workflow_dispatch:
 permissions:
-  contents: read
+  statuses: read
 jobs:
   guest-follow:
     name: Teacher and guest access contract
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    env:
-      TUTOR_ASSISTANT_WEB_ROOT: ${{ github.workspace }}/tutor-assistant-web
-      UV_CACHE_DIR: /tmp/tutor-assistant-web-uv-cache
+    timeout-minutes: 5
     steps:
-      - name: Checkout TutorBoard
-        uses: actions/checkout@v4
-      - name: Checkout pinned backend authority
-        uses: actions/checkout@v4
-        with:
-          repository: ArtemLevin/tutor-assistant-web
-          ref: 301928ac34d901fc72b6117ef452ec179fb978ee
-          path: tutor-assistant-web
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - name: Setup uv
-        uses: astral-sh/setup-uv@v5
-        with:
-          enable-cache: true
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run build
-      - name: Real backend teacher+guest reconnect/revoke contract
-        run: npm run e2e:standalone-pilot
-      - name: Upload failing browser traces
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: teacher-follow-fullstack-failure
-          path: |
-            test-results/
-            playwright-report/
-          if-no-files-found: ignore
+      - name: Require authenticated private paired CI evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FRONTEND_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PROOF_CONTEXT: tutorboard/private-paired-fullstack
+        run: |
+          set -euo pipefail
+          [[ "$FRONTEND_SHA" =~ ^[0-9a-f]{40}$ ]]
+          # The API lists statuses newest first. An earlier success must
+          # never override a newer pending/failure (or a forged issuer).
+          response=$(gh api --paginate "repos/ArtemLevin/tutorboard/commits/${FRONTEND_SHA}/statuses?per_page=100" | jq -cs 'add // []')
+          proof=$(jq -c --arg context "$PROOF_CONTEXT" '[.[] | select(.context == $context)] | first // null' <<< "$response")
+          if ! jq -e '(.state == "success") and ((.creator.login // "" | ascii_downcase) == "artemlevin") and ((.target_url // "") | test("^https://github[.]com/ArtemLevin/tutor-assistant-web/actions/runs/[0-9]+$"))' <<< "$proof" >/dev/null; then
+            echo "::error::No successful trusted private paired proof for exact frontend commit ${FRONTEND_SHA}. Run the private backend paired workflow for its approved source pin."
+            exit 1
+          fi
+          echo "Verified private paired proof: $(jq -r '.target_url' <<< "$proof")"
