@@ -31,6 +31,7 @@ export interface BoardToolDockContainerProps {
   readonly interaction: BoardInteractionRouter;
   readonly media: BoardMediaController;
   readonly onCreatePlot: () => void;
+  readonly onCreateHtmlWidget?: (() => void) | undefined;
   readonly onExportPdfSnapshot?: (() => void) | undefined;
   readonly onExportPngSnapshot?: (() => void) | undefined;
   readonly onExportSvgSnapshot?: (() => void) | undefined;
@@ -64,6 +65,7 @@ export function BoardToolDockContainer({
   interaction,
   media,
   onCreatePlot,
+  onCreateHtmlWidget,
   onExportPdfSnapshot,
   onExportPngSnapshot,
   onExportSvgSnapshot,
@@ -109,6 +111,7 @@ export function BoardToolDockContainer({
       imageUploading={media.uploading}
       onActivate={(tool) => interaction.activate(tool as ActiveToolId)}
       onCreatePlot={onCreatePlot}
+      onCreateHtmlWidget={onCreateHtmlWidget}
       onExportPdfSnapshot={onExportPdfSnapshot}
       onExportPngSnapshot={onExportPngSnapshot}
       onExportSvgSnapshot={onExportSvgSnapshot}

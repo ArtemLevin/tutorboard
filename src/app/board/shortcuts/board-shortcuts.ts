@@ -16,6 +16,7 @@ export type BoardShortcutAction =
   | "tool.laser"
   | "tool.spotlight"
   | "plot.create"
+  | "widget.html.create"
   | "viewport.fit-all"
   | "viewport.fit-selection"
   | "pen.preset.toggle"
@@ -133,6 +134,12 @@ export const boardShortcutBindings: readonly BoardShortcutBinding[] = [
     action: "plot.create",
     code: "KeyG",
     display: "G",
+    requiresWrite: true,
+  },
+  {
+    action: "widget.html.create",
+    code: "KeyW",
+    display: "W",
     requiresWrite: true,
   },
   { action: "color.1", code: "Digit1", display: "1", requiresWrite: true },

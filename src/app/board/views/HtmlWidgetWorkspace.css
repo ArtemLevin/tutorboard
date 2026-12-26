@@ -1,0 +1,115 @@
+.html-widget-placement,
+.html-widget-running {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.html-widget-placement {
+  z-index: 24;
+  cursor: crosshair;
+  touch-action: none;
+}
+.html-widget-placement-hint,
+.html-widget-running-actions,
+.html-widget-toolbar {
+  position: absolute;
+  z-index: 21;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  top: 12px;
+  left: 12px;
+  background: #fff;
+  border: 1px solid #d5dad6;
+  border-radius: 6px;
+  color: #252a27;
+  font-size: 13px;
+  box-shadow: 0 2px 12px #17231a14;
+}
+.html-widget-placement-hint {
+  cursor: default;
+}
+.html-widget-placement-preview {
+  position: absolute;
+  pointer-events: none;
+  border: 1px dashed #286a5c;
+  background: #286a5c19;
+}
+.html-widget-running {
+  z-index: 20;
+  pointer-events: none;
+}
+.html-widget-running-actions {
+  z-index: 1;
+  pointer-events: auto;
+  padding: 2px;
+  top: auto;
+  left: auto;
+}
+.html-widget-frame {
+  position: absolute;
+  border: 0;
+  background: white;
+  transform-origin: 0 0;
+  pointer-events: auto;
+}
+.html-widget-editor {
+  width: min(760px, 94vw);
+  max-height: 90vh;
+  border: 1px solid #c8d0ca;
+  border-radius: 10px;
+  background: #fff;
+  color: #202722;
+  padding: 24px;
+}
+.html-widget-editor::backdrop {
+  background: #14251c70;
+}
+.html-widget-editor form {
+  display: grid;
+  gap: 12px;
+}
+.html-widget-editor h2,
+.html-widget-editor p {
+  margin: 0;
+}
+.html-widget-editor textarea {
+  width: 100%;
+  min-height: 220px;
+  height: min(48vh, 500px);
+  resize: vertical;
+  font: 13px/1.5 monospace;
+  border: 1px solid #d5dad6;
+  padding: 12px;
+}
+.html-widget-editor-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+.html-widget-editor button,
+.html-widget-toolbar button,
+.html-widget-placement-hint button,
+.html-widget-running-actions button {
+  border: 1px solid #aeb8b0;
+  background: white;
+  color: #202722;
+  padding: 7px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.html-widget-editor button[type="submit"],
+.html-widget-toolbar button:first-child {
+  background: #263d33;
+  color: white;
+}
+.html-widget-editor button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.html-widget-running-actions button {
+  padding: 4px 8px;
+  font-size: 11px;
+}

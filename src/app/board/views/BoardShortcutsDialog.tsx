@@ -63,6 +63,10 @@ export function BoardShortcutsDialog({
             <dd>Инструменты и график</dd>
           </div>
           <div>
+            <dt>{shortcutLabel("widget.html.create")}</dt>
+            <dd>Создать HTML-виджет (если доступен)</dd>
+          </div>
+          <div>
             <dt>1 / 2 / 3 / 4 / 5</dt>
             <dd>Основные цвета активного инструмента</dd>
           </div>

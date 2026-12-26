@@ -78,6 +78,8 @@ export interface BoardCanvasProps {
   readonly onTransformPreviewChange: (
     transforms: readonly BoardObjectTransformSnapshot[] | null,
   ) => void;
+  readonly onViewportPreviewChange?:
+    ((viewport: ViewportState) => void) | undefined;
   readonly onViewportCommit: (viewport: ViewportState) => ViewportState | void;
   readonly onManualViewportInteraction?: (() => void) | undefined;
   readonly plots: CoordinatePlotController;
@@ -136,6 +138,7 @@ export function BoardCanvas({
   onPointerHover,
   onTransformPreviewChange,
   onViewportCommit,
+  onViewportPreviewChange,
   onManualViewportInteraction,
   plots,
   readOnly,
@@ -497,6 +500,7 @@ export function BoardCanvas({
           !readOnly && selection.transformBy(scaleFactor, rotationDelta)
         }
         onViewportCommit={onViewportCommit}
+        onViewportPreviewChange={onViewportPreviewChange}
         onManualViewportInteraction={onManualViewportInteraction}
         panMode={activeTool === navigationToolId}
         primaryCanvasGesturesEnabled={

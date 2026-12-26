@@ -34,6 +34,24 @@ describe("board shortcuts", () => {
     expect(boardShortcutBindings.length).toBeGreaterThan(10);
   });
 
+  it("reserves physical W for HTML creation only in writable boards", () => {
+    expect(resolveBoardShortcut(key("KeyW"), { readOnly: false })).toBe(
+      "widget.html.create",
+    );
+    expect(resolveBoardShortcut(key("KeyW"), { readOnly: true })).toBeNull();
+    expect(
+      resolveBoardShortcut(key("KeyW", { repeat: true }), { readOnly: false }),
+    ).toBeNull();
+    expect(
+      resolveBoardShortcut(key("KeyW", { shiftKey: true }), {
+        readOnly: false,
+      }),
+    ).toBeNull();
+    expect(
+      resolveBoardShortcut(key("KeyW", { ctrlKey: true }), { readOnly: false }),
+    ).toBeNull();
+  });
+
   it("resolves line and lasso to distinct chords", () => {
     expect(resolveBoardShortcut(key("KeyL"), { readOnly: false })).toBe(
       "tool.line",

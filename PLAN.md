@@ -2888,3 +2888,9 @@ Still open: independently reviewed multiwriter dataset, production glyph
 model, calibrated open-set thresholds, Smart Ink V2 canvas integration and
 collaborative undo/reconnect validation.
 
+
+## 26.12.2026 — HTML-виджет на полотне
+
+План и границы первой поставки: [HTML Widget](docs/plans/HTML_WIDGET_2026-12-26.md).
+Первый этап — локальная доска; совместное создание виджетов закрыто до
+согласованного обновления контракта и проверок сервера.

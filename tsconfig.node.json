@@ -27,6 +27,8 @@
     "playwright.visual.config.ts",
     "vite.config.ts",
     "tests/e2e",
-    "tests/fullstack"
+    "tests/fullstack",
+    "playwright.solo.config.ts",
+    "tests/solo"
   ]
 }

@@ -27,7 +27,7 @@ export const mediaAssetMimeTypes = [
 
 export type MediaAssetMimeType = (typeof mediaAssetMimeTypes)[number];
 
-export const boardObjectKinds = [
+export const boardObjectKinds15 = [
   "drawing.pen-stroke",
   "drawing.line",
   "drawing.rectangle",
@@ -39,9 +39,20 @@ export const boardObjectKinds = [
   "media.asset",
 ] as const;
 
-export type BoardObjectKind = (typeof boardObjectKinds)[number];
+export const boardObjectKinds = [
+  "drawing.pen-stroke",
+  "drawing.line",
+  "drawing.rectangle",
+  "drawing.ellipse",
+  "drawing.text",
+  "image.embedded",
+  "svg-import.svg",
+  "math.coordinate-plot",
+  "media.asset",
+  "widget.html",
+] as const;
 
-export const boardObjectKinds15 = boardObjectKinds;
+export type BoardObjectKind = (typeof boardObjectKinds)[number];
 
 export type BoardObjectKind15 = BoardObjectKind;
 
@@ -185,6 +196,16 @@ export type BoardObject14 =
   | SvgObject
   | TextObject;
 
-export type BoardObject = BoardObject14 | MediaAssetObject;
+export const maximumHtmlWidgetSourceLength = 100_000;
+export const maximumHtmlWidgetDimension = 16_384;
 
-export type BoardObject15 = BoardObject;
+/** Source is opaque data until explicitly opened by the sandboxed renderer. */
+export interface HtmlWidgetObject extends BoardObjectBase {
+  readonly kind: "widget.html";
+  readonly html: string;
+  readonly size: Size2;
+  readonly source: UserObjectSource;
+}
+
+export type BoardObject15 = BoardObject14 | MediaAssetObject;
+export type BoardObject = BoardObject15 | HtmlWidgetObject;

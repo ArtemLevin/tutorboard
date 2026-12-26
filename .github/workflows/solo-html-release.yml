@@ -1,0 +1,65 @@
+name: TutorBoard Solo standalone release
+
+on:
+  push:
+    branches:
+      - release/html-widget-solo-20261226
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tutorboard-solo-release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  solo-release:
+    if: github.ref == 'refs/heads/release/html-widget-solo-20261226'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install locked dependencies
+        run: |
+          npm ci
+          npm ci --prefix tools/geometryos-contract
+      - name: Full frontend quality, contracts and performance gates
+        run: npm run check
+      - name: Production dependency security gate
+        run: npm audit --omit=dev --audit-level=high
+      - name: Verify the isolated static server
+        run: python3 -m unittest discover -s deploy/solo -p test_serve.py
+      - name: Build Solo with backend features disabled
+        run: npm run build:solo
+      - name: Install Chromium and Firefox
+        run: npx playwright install --with-deps chromium firefox
+      - name: Test real Solo server and HTML widget lifecycle in both browsers
+        run: npx playwright test --config playwright.solo.config.ts --retries=0
+      - name: Package verified Solo build
+        run: python3 deploy/solo/package.py --output release/TutorBoard-Solo-20261227.zip
+      - name: Retain verified release archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: TutorBoard-Solo-20261227
+          path: release/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Retain failing browser diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: solo-failure-${{ github.sha }}
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
