@@ -15,6 +15,7 @@ describe("readEnvironment", () => {
           handwrittenFunctions: stage !== "production",
           mathInkRecognition: false,
           mediaAssetImport: false,
+          sharedHtmlWidgets: false,
           serverSync: stage === "production",
           smartInk: stage !== "production",
           smartInkDiagnostics: stage !== "production",
@@ -28,6 +29,19 @@ describe("readEnvironment", () => {
       });
     },
   );
+
+  it("requires explicit rollout of shared HTML widgets", () => {
+    expect(readEnvironment("production").features.sharedHtmlWidgets).toBe(
+      false,
+    );
+    expect(
+      readEnvironment("production", undefined, { sharedHtmlWidgets: "true" })
+        .features.sharedHtmlWidgets,
+    ).toBe(true);
+    expect(() =>
+      readEnvironment("production", undefined, { sharedHtmlWidgets: "maybe" }),
+    ).toThrow("VITE_FEATURE_SHARED_HTML_WIDGETS");
+  });
 
   it("fails fast for an unknown stage", () => {
     expect(() => readEnvironment("preview")).toThrow(
@@ -52,6 +66,7 @@ describe("readEnvironment", () => {
         handwrittenFunctions: false,
         mathInkRecognition: false,
         mediaAssetImport: false,
+        sharedHtmlWidgets: false,
         serverSync: true,
         smartInk: false,
         smartInkDiagnostics: false,
@@ -93,6 +108,7 @@ describe("readEnvironment", () => {
         handwrittenFunctions: true,
         mathInkRecognition: false,
         mediaAssetImport: false,
+        sharedHtmlWidgets: false,
         serverSync: false,
         smartInk: true,
         smartInkDiagnostics: true,
@@ -129,6 +145,7 @@ describe("readEnvironment", () => {
       handwrittenFunctions: true,
       mathInkRecognition: true,
       mediaAssetImport: false,
+      sharedHtmlWidgets: false,
       serverSync: true,
       smartInk: true,
       smartInkDiagnostics: true,

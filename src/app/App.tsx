@@ -39,6 +39,7 @@ import {
   releaseClearedBoardImageResources,
   shouldResetBoardRenderResources,
 } from "./board/controllers/clear-resource-lifecycle";
+import { HtmlWidgetWorkspace } from "./board/views/HtmlWidgetWorkspace";
 import { useBoardDocumentController } from "./board/controllers/useBoardDocumentController";
 import {
   useBoardDrawingController,
@@ -314,6 +315,10 @@ export function App({
   );
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [htmlWidgetPlacementOpen, setHtmlWidgetPlacementOpen] = useState(false);
+  // Shared writers require the corresponding server contract rollout first.
+  const htmlWidgetsEnabled =
+    historyEnabled || environment.features.sharedHtmlWidgets;
   const [lessonMode, setLessonMode] = useState(false);
   const [lessonModeReadOnly, setLessonModeReadOnly] = useState(readOnly);
   const [lessonFullscreen, setLessonFullscreen] = useState(false);
@@ -321,6 +326,12 @@ export function App({
   if (lessonModeReadOnly !== readOnly) {
     setLessonModeReadOnly(readOnly);
     setLessonMode(false);
+  }
+  if (
+    htmlWidgetPlacementOpen &&
+    (readOnly || !htmlWidgetsEnabled || activeTool !== selectionToolId)
+  ) {
+    setHtmlWidgetPlacementOpen(false);
   }
   const shortcutsButtonRef = useRef<HTMLButtonElement>(null);
   const shortcutsDialogRef = useRef<HTMLElement>(null);
@@ -1008,6 +1019,18 @@ export function App({
           selection={selection}
           solid3D={solid3D}
         />
+        {activeTool === selectionToolId ? (
+          <HtmlWidgetWorkspace
+            key={document.id}
+            creationOpen={htmlWidgetPlacementOpen}
+            onCloseCreation={() => setHtmlWidgetPlacementOpen(false)}
+            scene={visibleScene}
+            documentController={documentController}
+            selection={selection}
+            enabled={htmlWidgetsEnabled}
+            readOnly={readOnly}
+          />
+        ) : null}
         {teacherFollow !== undefined ? (
           <BoardTeacherFollowControls
             state={teacherFollow}
@@ -1069,6 +1092,14 @@ export function App({
             interaction={interaction}
             media={media}
             onCreatePlot={plots.create}
+            onCreateHtmlWidget={
+              htmlWidgetsEnabled
+                ? () => {
+                    interaction.activate(selectionToolId);
+                    setHtmlWidgetPlacementOpen(true);
+                  }
+                : undefined
+            }
             onExportPdfSnapshot={
               onExportPdfSnapshot === undefined
                 ? undefined

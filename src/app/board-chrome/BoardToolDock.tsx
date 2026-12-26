@@ -72,6 +72,7 @@ interface BoardToolDockProps {
   readonly imageUploading?: boolean | undefined;
   readonly onActivate: (tool: string) => void;
   readonly onCreatePlot: () => void;
+  readonly onCreateHtmlWidget?: (() => void) | undefined;
   readonly onExportPdfSnapshot?: (() => void) | undefined;
   readonly onExportPngSnapshot?: (() => void) | undefined;
   readonly onExportSvgSnapshot?: (() => void) | undefined;
@@ -963,6 +964,16 @@ export function BoardToolDock(props: BoardToolDockProps) {
               type="file"
             />
           </label>
+          {props.onCreateHtmlWidget === undefined || props.readOnly ? null : (
+            <ActionMenuItem
+              icon="</>"
+              label="HTML-виджет"
+              onClick={() => {
+                props.onCreateHtmlWidget?.();
+                setOpenMenu(null);
+              }}
+            />
+          )}
           <p className="dock-menu-hint">
             {props.imageUploading
               ? "Загружаем изображения…"

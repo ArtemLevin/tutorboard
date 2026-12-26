@@ -419,6 +419,7 @@ function localObjectPath(object: BoardObject): ObjectPath {
         object.definition.size.height,
       );
     case "image.embedded":
+    case "widget.html":
     case "media.asset":
     case "svg-import.svg":
       return rectanglePath(object.size.width, object.size.height);

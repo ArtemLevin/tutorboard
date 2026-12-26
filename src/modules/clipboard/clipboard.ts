@@ -249,6 +249,17 @@ export function createPasteContentCommand(
             importId:
               importIds.get(object.source.importId) ?? object.source.importId,
           };
+    if (object.kind === "widget.html") {
+      return {
+        ...object,
+        groupId,
+        id: remapObjectId(object.id),
+        position:
+          object.groupId === null
+            ? translated(object.position, offset)
+            : object.position,
+      };
+    }
     const copied =
       object.kind === "math.coordinate-plot"
         ? {

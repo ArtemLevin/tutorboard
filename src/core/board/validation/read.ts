@@ -14,6 +14,7 @@ import {
   knownBoardObjectKinds,
   knownBoardObjectKinds10,
   knownBoardObjectKinds14,
+  knownBoardObjectKinds15,
   legacyBoardObjectKinds,
 } from "./schema";
 import { validateBoardDocumentForReduction } from "./snapshots";
@@ -116,7 +117,7 @@ export function readBoardDocument(raw: unknown): BoardDocumentReadResult {
       : migratedResult(raw, migrateBoardDocument14To16);
   }
   if (schemaVersion === "1.5") {
-    const objectKinds = findUnknownObjectKinds(raw, knownBoardObjectKinds);
+    const objectKinds = findUnknownObjectKinds(raw, knownBoardObjectKinds15);
     return objectKinds.length > 0
       ? { status: "incompatible-object", raw, objectKinds }
       : migratedResult(raw, migrateBoardDocument15To16);

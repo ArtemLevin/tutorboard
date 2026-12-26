@@ -148,6 +148,7 @@ function verifySourceParity() {
     "EmbeddedImageObject",
     "LineObject",
     "MediaAssetObject",
+    "HtmlWidgetObject",
     "PenStrokeObject",
     "RectangleObject",
     "SvgObject",

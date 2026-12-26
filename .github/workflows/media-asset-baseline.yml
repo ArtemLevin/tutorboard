@@ -20,7 +20,7 @@ on:
         required: true
 
 permissions:
-  contents: read
+  statuses: read
 
 concurrency:
   group: f33-media-baseline-${{ github.ref }}
@@ -30,56 +30,29 @@ jobs:
   measure:
     name: Authenticated asset cache workload
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 5
     steps:
-      - name: Checkout TutorBoard
-        uses: actions/checkout@v7
-      - name: Checkout F3.2 backend authority contract
-        uses: actions/checkout@v7
-        with:
-          repository: ArtemLevin/tutor-assistant-web
-          ref: e4a9919acaf87bb2eafd9ba27ddc221ee4a8c536
-          path: tutor-assistant-web
-      - name: Set up Node
-        uses: actions/setup-node@v6
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - name: Set up Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-      - name: Set up uv
-        uses: astral-sh/setup-uv@v7
-      - name: Install pinned backend
-        working-directory: tutor-assistant-web
-        run: uv sync --frozen --extra dev
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
-      - name: Build test-only asset-enabled board
+      - name: Require authenticated private paired CI evidence
         env:
-          VITE_APP_PROFILE: board
-          VITE_APP_STAGE: production
-          VITE_FEATURE_MEDIA_ASSET_IMPORT: "true"
-        run: npm run build
-      - name: Measure real media.asset load and pan/zoom
-        env:
-          F3_MEDIA_PROFILE: ${{ github.event_name == 'workflow_dispatch' && inputs.profile || 'smoke' }}
-          TUTOR_ASSISTANT_WEB_ROOT: ${{ github.workspace }}/tutor-assistant-web
+          GH_TOKEN: ${{ github.token }}
+          FRONTEND_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PROOF_CONTEXT: ${{ github.event_name == 'workflow_dispatch' && inputs.profile == 'full' && 'tutorboard/private-paired-fullstack/full' || 'tutorboard/private-paired-fullstack' }}
         run: |
-          set -o pipefail
-          npm run e2e:media-asset-baseline -- \
-            --project=chromium \
-            --retries=0 \
-            --trace=retain-on-failure 2>&1 | tee f33-asset-baseline.log
-      - name: Retain metrics and failure traces
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: f33-asset-baseline-${{ github.sha }}
-          path: |
-            f33-asset-baseline.log
-            test-results/
-          if-no-files-found: warn
-          retention-days: 30
+          set -euo pipefail
+          [[ "$FRONTEND_SHA" =~ ^[0-9a-f]{40}$ ]]
+          # The API lists statuses newest first. An earlier success must
+          # never override a newer pending/failure (or a forged issuer).
+          response=$(gh api --paginate "repos/ArtemLevin/tutorboard/commits/${FRONTEND_SHA}/statuses?per_page=100" | jq -cs 'add // []')
+          proof=$(jq -c --arg context "$PROOF_CONTEXT" '[.[] | select(.context == $context)] | first // null' <<< "$response")
+          if ! jq -e '(.state == "success") and ((.creator.login // "" | ascii_downcase) == "artemlevin") and ((.target_url // "") | test("^https://github[.]com/ArtemLevin/tutor-assistant-web/actions/runs/[0-9]+$"))' <<< "$proof" >/dev/null; then
+            echo "::error::No successful trusted private paired proof for exact frontend commit ${FRONTEND_SHA}. Run the private backend paired workflow for its approved source pin."
+            exit 1
+          fi
+          if [[ "$PROOF_CONTEXT" == */full ]]; then
+            smoke=$(jq -c '[.[] | select(.context == "tutorboard/private-paired-fullstack")] | first // null' <<< "$response")
+            if ! jq -e --arg url "$(jq -r '.target_url' <<< "$proof")" '.state == "success" and ((.creator.login // "" | ascii_downcase) == "artemlevin") and .target_url == $url' <<< "$smoke" >/dev/null; then
+              echo '::error::Full workload proof must belong to the same successful private run as the standard proof.'
+              exit 1
+            fi
+          fi
+          echo "Verified private paired proof: $(jq -r '.target_url' <<< "$proof")"

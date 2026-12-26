@@ -19,6 +19,7 @@ export interface AppFeatureFlags {
   readonly handwrittenFunctions: boolean;
   readonly mathInkRecognition: boolean;
   readonly mediaAssetImport: boolean;
+  readonly sharedHtmlWidgets: boolean;
   readonly serverSync: boolean;
   readonly smartInk: boolean;
   readonly smartInkDiagnostics: boolean;
@@ -33,6 +34,7 @@ export interface AppFeatureFlagInput {
   readonly handwrittenFunctions?: string | undefined;
   readonly mathInkRecognition?: string | undefined;
   readonly mediaAssetImport?: string | undefined;
+  readonly sharedHtmlWidgets?: string | undefined;
   readonly serverSync?: string | undefined;
   readonly smartInk?: string | undefined;
   readonly smartInkDiagnostics?: string | undefined;
@@ -85,6 +87,7 @@ export function readEnvironment(
     handwrittenFunctions: import.meta.env.VITE_FEATURE_HANDWRITTEN_FUNCTIONS,
     mathInkRecognition: import.meta.env.VITE_FEATURE_MATH_INK_RECOGNITION,
     mediaAssetImport: import.meta.env.VITE_FEATURE_MEDIA_ASSET_IMPORT,
+    sharedHtmlWidgets: import.meta.env.VITE_FEATURE_SHARED_HTML_WIDGETS,
     serverSync: import.meta.env.VITE_FEATURE_SERVER_SYNC,
     smartInk: import.meta.env.VITE_FEATURE_SMART_INK,
     smartInkDiagnostics: import.meta.env.VITE_FEATURE_SMART_INK_DIAGNOSTICS,
@@ -177,6 +180,11 @@ export function readEnvironment(
     mediaAssetImport: booleanFlag(
       "VITE_FEATURE_MEDIA_ASSET_IMPORT",
       featureInput.mediaAssetImport,
+      false,
+    ),
+    sharedHtmlWidgets: booleanFlag(
+      "VITE_FEATURE_SHARED_HTML_WIDGETS",
+      featureInput.sharedHtmlWidgets,
       false,
     ),
     serverSync: booleanFlag(
