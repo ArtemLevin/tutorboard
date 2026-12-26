@@ -23,6 +23,7 @@ export interface DrawingToolPreferences {
 
 const supportedStrokeStyles = new Set<StrokeStyle>(strokeStyles);
 const hexColor = /^#[0-9a-f]{6}$/iu;
+const defaultTextFontSize = 11;
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -88,7 +89,7 @@ export function defaultDrawingToolStyle(tool: DrawingToolId): ObjectStyle {
     case "drawing.text":
       return {
         ...drawingStyleDefaults.text,
-        fontSize: 22,
+        fontSize: defaultTextFontSize,
         lineHeight: 1.35,
         fontFamily: "sans",
         fontWeight: "normal",
@@ -117,7 +118,12 @@ export function normalizeDrawingToolStyle(
     ...(strokeStyle === undefined ? {} : { strokeStyle }),
     ...(tool === "drawing.text"
       ? {
-          fontSize: finiteRange(value.fontSize, 8, 96, fallback.fontSize ?? 22),
+          fontSize: finiteRange(
+            value.fontSize,
+            8,
+            96,
+            fallback.fontSize ?? defaultTextFontSize,
+          ),
           lineHeight: finiteRange(
             value.lineHeight,
             0.8,
@@ -203,7 +209,7 @@ export function writeDrawingToolPreferences(
   );
 }
 
-/** Start each board session with the default stroke style and width. */
+/** Start each board session with the default stroke style, width and text size. */
 export function readInitialDrawingToolPreferences(
   storage?: Pick<Storage, "getItem"> | null,
 ): DrawingToolPreferences {
@@ -215,6 +221,7 @@ export function readInitialDrawingToolPreferences(
     tools[tool] = {
       ...style,
       strokeWidth: defaults.strokeWidth,
+      ...(tool === "drawing.text" ? { fontSize: defaultTextFontSize } : {}),
       ...(defaults.strokeStyle === undefined
         ? {}
         : { strokeStyle: defaults.strokeStyle }),

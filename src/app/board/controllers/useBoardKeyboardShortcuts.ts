@@ -12,10 +12,12 @@ import {
   selectionToolId,
 } from "../../../modules/selection/public";
 import { primaryStyleColor } from "../../board-chrome/color-presets";
+import { strokeStyleSelectionPatch } from "../../board-chrome/stroke-style-presets";
 import type { ActiveToolId } from "../active-tool";
 import { laserToolId, navigationToolId, spotlightToolId } from "../active-tool";
 import {
   resolveBoardShortcut,
+  strokeStyleShortcuts,
   type BoardShortcutAction,
 } from "../shortcuts/board-shortcuts";
 import type { BoardClipboardController } from "./useBoardClipboardController";
@@ -185,6 +187,38 @@ export function useBoardKeyboardShortcuts({
       }
       if (event.altKey || event.ctrlKey || event.metaKey || editing) return;
 
+      const action = resolveBoardShortcut(event, { readOnly });
+      const strokeShortcut = strokeStyleShortcuts.find(
+        ({ digit, style }) =>
+          action === `stroke-style.${style}` ||
+          (event.shiftKey && event.code === `Digit${digit}`),
+      );
+      // Shift+digit can produce punctuation (including "?" on some layouts).
+      // Handle the physical chord before punctuation-based board shortcuts.
+      if (strokeShortcut !== undefined) {
+        if (
+          action !== `stroke-style.${strokeShortcut.style}` ||
+          event.defaultPrevented ||
+          event.isComposing ||
+          event.target instanceof HTMLSelectElement ||
+          settingsOpen ||
+          shortcutsOpen ||
+          geometryOpen ||
+          plots.editor !== null ||
+          !isDrawingToolId(activeTool) ||
+          activeTool === "drawing.text" ||
+          drawing.styleFor(activeTool).stroke === null
+        ) {
+          return;
+        }
+        event.preventDefault();
+        drawing.updateStyle(
+          activeTool,
+          strokeStyleSelectionPatch(strokeShortcut.style),
+        );
+        return;
+      }
+
       const scaleFactor =
         event.repeat || readOnly
           ? null
@@ -235,7 +269,6 @@ export function useBoardKeyboardShortcuts({
         return;
       }
 
-      const action = resolveBoardShortcut(event, { readOnly });
       if (action === null) return;
 
       const drawingAction = drawingActionByShortcut[action];

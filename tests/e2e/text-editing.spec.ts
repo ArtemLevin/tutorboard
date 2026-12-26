@@ -257,7 +257,7 @@ test(
     const fontSize = await editor.evaluate((node) =>
       Number.parseFloat(getComputedStyle(node).fontSize),
     );
-    expect(fontSize).toBeCloseTo(22 * zoom, 0);
+    expect(fontSize).toBeCloseTo(11 * zoom, 0);
     await editor.press("Control+Enter");
     await expect(editor).toHaveCount(0);
     await expect(stage).toHaveAttribute("data-visible-object-count", "1");

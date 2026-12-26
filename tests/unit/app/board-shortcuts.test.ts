@@ -4,6 +4,7 @@ import {
   boardShortcutBindings,
   resolveBoardShortcut,
   shortcutConflicts,
+  strokeStyleShortcuts,
 } from "../../../src/app/board/shortcuts/board-shortcuts";
 
 function key(
@@ -123,6 +124,34 @@ describe("board shortcuts", () => {
     ).toBeNull();
     expect(resolveBoardShortcut(key("KeyX"), { readOnly: true })).toBeNull();
   });
+
+  it.each(strokeStyleShortcuts)(
+    "resolves Shift+$digit to $style without intercepting colors or guests",
+    ({ digit, style }) => {
+      const code = `Digit${digit}`;
+      expect(
+        resolveBoardShortcut(key(code, { shiftKey: true }), {
+          readOnly: false,
+        }),
+      ).toBe(`stroke-style.${style}`);
+      expect(
+        resolveBoardShortcut(key(code, { shiftKey: true }), { readOnly: true }),
+      ).toBeNull();
+      expect(
+        resolveBoardShortcut(key(code, { shiftKey: true, repeat: true }), {
+          readOnly: false,
+        }),
+      ).toBeNull();
+      expect(
+        resolveBoardShortcut(key(code, { shiftKey: true, altKey: true }), {
+          readOnly: false,
+        }),
+      ).toBeNull();
+      expect(resolveBoardShortcut(key(code), { readOnly: false })).toBe(
+        digit <= 5 ? `color.${digit}` : null,
+      );
+    },
+  );
 
   it("resolves the five primary color shortcuts", () => {
     expect(resolveBoardShortcut(key("Digit1"), { readOnly: false })).toBe(
