@@ -36,7 +36,9 @@ and annotation layering are needed; these require separate trust and UX design.
 - Security: separate static runner, opaque sandbox origin (scripts only),
   no same-origin access, forms, popups, downloads or top navigation; dedicated
   restrictive CSP limits fetch, subresources, nested frames and workers. Parent
-  sends source once and never interprets child messages. Only trusted, offline
+  sends source once. The only accepted child message is the focused frame's
+  request to relinquish its own keyboard focus (see follow-up below); child
+  keyboard events and board commands are never forwarded. Only trusted, offline
   HTML is supported; sandboxing is not a CPU/memory quota or a total network
   isolation mechanism (self-navigation is possible). Do not paste secrets.
 - Local writes by default until Phase 2. Shared writes require explicit `VITE_FEATURE_SHARED_HTML_WIDGETS=true` after server verification (flag does not grant authorization). Rollback: stop creating new objects; preserve
@@ -86,3 +88,33 @@ session. Undo, import and reload never auto-execute saved code. The running
 frame is an opaque overlay, so stop it before transforming the frame itself;
 drawing elsewhere remains available. Dedicated E2E covers W and editor focus,
 parallel drawing, multiple running frames, live pan and undo/redo.
+
+### Solo review — keyboard focus (27 December 2026)
+
+A focused sandbox iframe owns the browser keyboard events; the parent's
+window key listeners cannot receive them. The previous regression test
+explicitly refocused the stage, masking the failure after widget interaction.
+The default pointer-first HTML mode now requests a host focus handoff on a
+trusted primary pointer release except when a text-like control retains input.
+The host accepts only the focus-release message from the currently focused
+opaque-origin registered iframe. It does not interpret key codes or invoke
+board commands from messages. Native keyboard events on the host continue
+through the existing board shortcut router. An explicit per-widget keyboard
+mode retains widget keyboard interaction, and Escape releases it. Native
+pointer interaction outside a focused frame restores board focus as a
+fallback, including after self-navigation or an uncooperative HTML page.
+No sandbox permission, CSP, persistent format, or shared server change.
+
+A tool shortcut or non-selection tool activation cancels pending HTML
+placement. Canvas blur also clears the Space-pan state, which otherwise
+could stay pressed if keyup was delivered in the iframe. Real-browser
+regression coverage verifies post-click hotkeys, stroke styles, cancellation,
+undo, text/slider input, explicit keyboard mode, focus recovery, Space
+release and rejection of forged shortcut messages.
+
+Firefox may transfer keyboard focus without emitting a host blur, and may
+complete native range-control focus asynchronously. Both temporary keyboard
+tool trackers observe the actual focused iframe only while a key is held;
+focus handoff explicitly blurs the focused frame and rechecks once at the
+next paint if its native control still owns focus. No keyboard events cross
+the sandbox boundary.

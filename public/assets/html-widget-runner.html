@@ -15,7 +15,32 @@
     if (message?.kind !== "tutorboard.html-widget.run" ||
         typeof message.html !== "string" || message.html.length > 100000) return;
     window.removeEventListener("message", receiveSource);
+    // Only request a focus handoff. The host never accepts keyboard events or
+    // board commands from an opaque-origin document, even from this listener.
+    const hostOrigin = event.origin;
+    const focusBoard = (reason) => window.parent.postMessage(
+      { kind: "tutorboard.html-widget.focus-board", reason }, hostOrigin
+    );
+    const takesKeyboardInput = (target) => {
+      if (!(target instanceof Element)) return false;
+      if (target instanceof HTMLInputElement)
+        return !["button", "submit", "reset", "image", "checkbox", "radio", "range", "hidden"].includes(target.type);
+      return target.isContentEditable ||
+        target.closest('textarea, select, [role="textbox"], [role="combobox"], [role="spinbutton"]') !== null;
+    };
     document.open();
+    // document.open removes event listeners. Register after it and before
+    // parsing user source, so pointer/keyboard controls remain independent.
+    window.addEventListener("pointerup", (event) => {
+      if (!event.isTrusted || !event.isPrimary || event.button !== 0 ||
+          event.composedPath().some(takesKeyboardInput) ||
+          takesKeyboardInput(document.activeElement)) return;
+      focusBoard("pointer");
+    }, true);
+    window.addEventListener("keydown", (event) => {
+      if (event.isTrusted && event.key === "Escape" && !event.isComposing)
+        focusBoard("escape");
+    }, true);
     document.write(message.html);
     document.close();
   }
