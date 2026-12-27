@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { watchIframeFocus } from "../../../shared/iframe-focus";
 
 import {
   eraserToolId,
@@ -33,13 +34,18 @@ export function useBoardMomentaryTool(
   const pointerIdsRef = useRef(new Set<number>());
   const releasePendingRef = useRef(false);
 
+  const reset = useCallback(() => {
+    heldCodeRef.current = null;
+    pointerIdsRef.current.clear();
+    releasePendingRef.current = false;
+    setMomentaryTool(null);
+  }, []);
   useEffect(() => {
-    const reset = () => {
-      heldCodeRef.current = null;
-      pointerIdsRef.current.clear();
-      releasePendingRef.current = false;
-      setMomentaryTool(null);
-    };
+    if (momentaryTool === null) return;
+    return watchIframeFocus(reset);
+  }, [momentaryTool, reset]);
+
+  useEffect(() => {
     const release = () => {
       heldCodeRef.current = null;
       if (pointerIdsRef.current.size > 0) {
@@ -120,7 +126,7 @@ export function useBoardMomentaryTool(
       window.removeEventListener("blur", reset);
       document.removeEventListener("visibilitychange", visibilitychange);
     };
-  }, [disabled, readOnly, selectedTool]);
+  }, [disabled, readOnly, selectedTool, reset]);
 
   return momentaryTool === eraserToolId && readOnly
     ? selectedTool

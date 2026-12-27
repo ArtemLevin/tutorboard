@@ -1,4 +1,5 @@
 import Konva from "konva";
+import { watchIframeFocus } from "../../shared/iframe-focus";
 import {
   useCallback,
   useEffect,
@@ -589,6 +590,25 @@ export function BoardStage({
   const [lineEndpointPreview, setLineEndpointPreview] =
     useState<BoardObjectTransformSnapshot | null>(null);
   const [spacePressed, setSpacePressed] = useState(false);
+  useEffect(() => {
+    // Listen independently of gesture callbacks and before bubble-phase tool
+    // reset handlers can replace their listeners during a React update.
+    // Keyup may be delivered in the HTML iframe or another window.
+    const clearHeldSpace = (event: FocusEvent) => {
+      if (event.target !== window) return;
+      spacePressedRef.current = false;
+      setSpacePressed(false);
+    };
+    window.addEventListener("blur", clearHeldSpace, true);
+    return () => window.removeEventListener("blur", clearHeldSpace, true);
+  }, []);
+  useEffect(() => {
+    if (!spacePressed) return;
+    return watchIframeFocus(() => {
+      spacePressedRef.current = false;
+      setSpacePressed(false);
+    });
+  }, [spacePressed]);
   const size = useElementSize(rootRef);
   const selectedObjectIdsKey = selectedObjectIds.join("|");
   const embeddedRasterSources = useMemo(

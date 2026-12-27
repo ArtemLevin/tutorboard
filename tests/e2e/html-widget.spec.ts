@@ -233,3 +233,135 @@ test("@smoke undo retires execution, redo restores the inert widget", async ({
   await expect(page.getByTestId("object-count")).toHaveText("1 объекта");
   await expect(frames).toHaveCount(0);
 });
+
+test("@smoke a widget click returns keyboard shortcuts to the board without another click", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const stage = page.getByTestId("board-stage");
+  await placeFromShortcut(
+    page,
+    { x: 120, y: 120 },
+    '<button onclick="this.textContent=String(Number(this.textContent)+1)">0</button>',
+  );
+  const frame = page.frameLocator('iframe[title="Работающая HTML-страница"]');
+  await frame.getByRole("button", { name: "0" }).click();
+  await expect(frame.getByRole("button", { name: "1" })).toBeVisible();
+  // Wait for the observable asynchronous focus handoff. No stage.focus()
+  // and no click outside the widget.
+  await expect(
+    page.getByRole("region", { name: "Рабочая область доски" }),
+  ).toBeFocused();
+  await page.keyboard.press("p");
+  await expect(stage).toHaveAttribute("data-drawing-mode", "drawing.pen");
+  await page.keyboard.press("Shift+Digit2");
+  await expect(stage).toHaveAttribute("data-wet-ink-stroke-style", "dashed");
+  await page.keyboard.press("w");
+  const surface = page.getByLabel("Выделение области HTML-виджета");
+  await expect(surface).toBeVisible();
+  await page.keyboard.press("l");
+  await expect(surface).toHaveCount(0);
+  await expect(stage).toHaveAttribute("data-drawing-mode", "drawing.line");
+  await expect(frame.getByRole("button", { name: "1" })).toBeVisible();
+  await page.keyboard.press("Control+z");
+  await expect(page.getByTestId("object-count")).toHaveText("0 объекта");
+});
+
+test("@smoke text fields and explicit HTML keyboard mode retain input, while leaving the frame restores shortcuts", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const stage = page.getByTestId("board-stage");
+  await placeFromShortcut(
+    page,
+    { x: 120, y: 120 },
+    '<input aria-label="Текст виджета"><input type="range" aria-label="Ползунок"><button>Click</button><output id="key"></output><script>window.addEventListener("keydown", e => document.querySelector("#key").textContent = e.key)</script>',
+  );
+  const frame = page.frameLocator('iframe[title="Работающая HTML-страница"]');
+  const input = frame.getByRole("textbox", { name: "Текст виджета" });
+  await input.click();
+  await page.keyboard.type("wp");
+  await expect(input).toHaveValue("wp");
+  await expect(page.getByLabel("Выделение области HTML-виджета")).toHaveCount(
+    0,
+  );
+  await expect(stage).toHaveAttribute("data-drawing-mode", "none");
+  const bounds = await stage.boundingBox();
+  if (bounds === null) throw new Error("Missing board stage");
+  await page.mouse.move(bounds.x + 450, bounds.y + 430);
+  await page.keyboard.press("p");
+  await expect(stage).toHaveAttribute("data-drawing-mode", "drawing.pen");
+  await frame.getByRole("slider", { name: "Ползунок" }).click();
+  await expect(
+    page.getByRole("region", { name: "Рабочая область доски" }),
+  ).toBeFocused();
+  await page.keyboard.press("h");
+  await expect(stage).toHaveAttribute("data-pan-mode", "true");
+  await page.keyboard.press("p");
+  await expect(stage).toHaveAttribute("data-drawing-mode", "drawing.pen");
+  const keyboardMode = page.getByRole("button", { name: "Клавиатура HTML" });
+  await keyboardMode.click();
+  await expect(keyboardMode).toHaveAttribute("aria-pressed", "true");
+  await frame.getByRole("button", { name: "Click" }).click();
+  await page.keyboard.press("l");
+  await expect(frame.locator("#key")).toHaveText("l");
+  await expect(stage).toHaveAttribute("data-drawing-mode", "drawing.pen");
+  await page.keyboard.press("Escape");
+  await expect(keyboardMode).toHaveAttribute("aria-pressed", "false");
+  await expect(
+    page.getByRole("region", { name: "Рабочая область доски" }),
+  ).toBeFocused();
+  await page.keyboard.press("l");
+  await expect(stage).toHaveAttribute("data-drawing-mode", "drawing.line");
+  await expect(input).toHaveValue("wp");
+});
+
+test("@smoke losing Space keyup to an HTML input never leaves the board stuck in pan mode", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const stage = page.getByTestId("board-stage");
+  await placeFromShortcut(
+    page,
+    { x: 120, y: 120 },
+    '<input aria-label="Текст">',
+  );
+  const frame = page.frameLocator('iframe[title="Работающая HTML-страница"]');
+  await stage.focus();
+  await page.keyboard.press("p");
+  await expect(stage).toHaveAttribute("data-drawing-mode", "drawing.pen");
+  await page.keyboard.down("Space");
+  await expect(stage).toHaveAttribute("data-pan-mode", "true");
+  await frame.getByRole("textbox", { name: "Текст" }).click();
+  await page.keyboard.up("Space");
+  await expect(stage).toHaveAttribute("data-pan-mode", "false");
+  const bounds = await stage.boundingBox();
+  if (bounds === null) throw new Error("Missing board stage");
+  await page.mouse.move(bounds.x + 450, bounds.y + 430);
+  await expect(
+    page.getByRole("region", { name: "Рабочая область доски" }),
+  ).toBeFocused();
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + 620, bounds.y + 480, { steps: 6 });
+  await page.mouse.up();
+  await expect(page.getByTestId("object-count")).toHaveText("2 объекта");
+});
+
+test("@smoke widget messages cannot simulate board keyboard shortcuts", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await placeFromShortcut(
+    page,
+    { x: 120, y: 120 },
+    "<button onclick=\"parent.postMessage({kind: 'tutorboard.html-widget.shortcut', key: 'Delete', code: 'Delete'}, '*'); this.textContent='sent'\">Send</button>",
+  );
+  const frame = page.frameLocator('iframe[title="Работающая HTML-страница"]');
+  await frame.getByRole("button", { name: "Send" }).click();
+  await expect(frame.getByRole("button", { name: "sent" })).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Рабочая область доски" }),
+  ).toBeFocused();
+  await expect(page.getByTestId("object-count")).toHaveText("1 объекта");
+  await expect(page.locator("iframe")).toHaveCount(1);
+});

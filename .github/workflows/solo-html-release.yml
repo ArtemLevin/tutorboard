@@ -46,11 +46,11 @@ jobs:
       - name: Test real Solo server and HTML widget lifecycle in both browsers
         run: npx playwright test --config playwright.solo.config.ts --retries=0
       - name: Package verified Solo build
-        run: python3 deploy/solo/package.py --output release/TutorBoard-Solo-20261227.zip
+        run: python3 deploy/solo/package.py --output release/TutorBoard-Solo-20261227-r2.zip
       - name: Retain verified release archive
         uses: actions/upload-artifact@v4
         with:
-          name: TutorBoard-Solo-20261227
+          name: TutorBoard-Solo-20261227-r2
           path: release/
           if-no-files-found: error
           retention-days: 30

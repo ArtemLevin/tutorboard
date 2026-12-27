@@ -57,6 +57,7 @@ export interface UseBoardKeyboardShortcutsOptions {
   readonly interaction: BoardInteractionRouter;
   readonly openShortcuts: () => void;
   readonly onCreateHtmlWidget?: (() => void) | undefined;
+  readonly onCancelHtmlWidgetPlacement?: (() => void) | undefined;
   readonly onFitAll: () => void;
   readonly onFitSelection: () => void;
   readonly onTogglePenPreset: () => void;
@@ -93,6 +94,7 @@ export function useBoardKeyboardShortcuts({
   interaction,
   openShortcuts,
   onCreateHtmlWidget,
+  onCancelHtmlWidgetPlacement,
   onFitAll,
   onFitSelection,
   onTogglePenPreset,
@@ -289,6 +291,10 @@ export function useBoardKeyboardShortcuts({
 
       if (action === null) return;
 
+      if (action.startsWith("tool.") || action === "plot.create") {
+        onCancelHtmlWidgetPlacement?.();
+      }
+
       const drawingAction = drawingActionByShortcut[action];
       if (drawingAction !== undefined) {
         if (!drawingTools.some(({ id }) => id === drawingAction)) return;
@@ -385,6 +391,7 @@ export function useBoardKeyboardShortcuts({
     interaction,
     openShortcuts,
     onCreateHtmlWidget,
+    onCancelHtmlWidgetPlacement,
     onFitAll,
     onFitSelection,
     onTogglePenPreset,

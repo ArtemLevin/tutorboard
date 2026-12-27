@@ -67,6 +67,10 @@ export function BoardShortcutsDialog({
             <dd>Создать HTML-виджет (если доступен)</dd>
           </div>
           <div>
+            <dt>Escape в HTML-виджете</dt>
+            <dd>Вернуть клавиатуру доске без остановки HTML</dd>
+          </div>
+          <div>
             <dt>1 / 2 / 3 / 4 / 5</dt>
             <dd>Основные цвета активного инструмента</dd>
           </div>
