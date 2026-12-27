@@ -262,14 +262,45 @@ function RunningFrame({
   item,
   viewport,
   onClose,
+  onFocusBoard,
 }: {
   readonly source: string;
   readonly item: BoardRenderItem;
   readonly viewport: ViewportState;
   readonly onClose: () => void;
+  readonly onFocusBoard: () => void;
 }) {
   const sent = useRef(false);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [keyboardMode, setKeyboardMode] = useState(false);
   const geometry = frameGeometry(item, viewport);
+  useEffect(() => {
+    const releaseFocus = (event: MessageEvent<unknown>) => {
+      const current = frame.current;
+      if (
+        current === null ||
+        event.source !== current.contentWindow ||
+        event.origin !== "null" ||
+        document.activeElement !== current ||
+        typeof event.data !== "object" ||
+        event.data === null ||
+        !("kind" in event.data) ||
+        event.data.kind !== "tutorboard.html-widget.focus-board" ||
+        !("reason" in event.data)
+      )
+        return;
+      // An untrusted document may request that its *own* focused frame lose
+      // focus. It must never be able to dispatch a shortcut or board command.
+      if (event.data.reason === "escape") {
+        setKeyboardMode(false);
+        onFocusBoard();
+      } else if (event.data.reason === "pointer" && !keyboardMode) {
+        onFocusBoard();
+      }
+    };
+    window.addEventListener("message", releaseFocus);
+    return () => window.removeEventListener("message", releaseFocus);
+  }, [keyboardMode, onFocusBoard]);
   return (
     <div
       className="html-widget-running"
@@ -277,6 +308,18 @@ function RunningFrame({
     >
       {geometry?.actions == null ? null : (
         <div className="html-widget-running-actions" style={geometry.actions}>
+          <button
+            type="button"
+            aria-pressed={keyboardMode}
+            onClick={() => {
+              if (keyboardMode) onFocusBoard();
+              else frame.current?.focus({ preventScroll: true });
+              setKeyboardMode(!keyboardMode);
+            }}
+            title="Передать клавиатуру HTML-странице; Escape возвращает фокус доске"
+          >
+            Клавиатура HTML
+          </button>
           <button
             type="button"
             aria-label="Выйти из виджета"
@@ -288,6 +331,7 @@ function RunningFrame({
         </div>
       )}
       <iframe
+        ref={frame}
         title="Работающая HTML-страница"
         className="html-widget-frame"
         sandbox="allow-scripts"
@@ -322,6 +366,7 @@ const noViewportSnapshot = () => null;
 export function HtmlWidgetWorkspace({
   creationOpen,
   onCloseCreation,
+  onFocusBoard,
   scene,
   viewportStore,
   documentController,
@@ -332,6 +377,7 @@ export function HtmlWidgetWorkspace({
 }: {
   readonly creationOpen: boolean;
   readonly onCloseCreation: () => void;
+  readonly onFocusBoard: () => void;
   readonly scene: BoardSceneReadModel;
   readonly viewportStore: HtmlWidgetViewportStore;
   readonly documentController: BoardDocumentController;
@@ -342,6 +388,11 @@ export function HtmlWidgetWorkspace({
 }) {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [running, setRunning] = useState<readonly RunningWidget[]>([]);
+  useEffect(() => {
+    if (creationOpen && (!selectionActive || !enabled || readOnly)) {
+      onCloseCreation();
+    }
+  }, [creationOpen, selectionActive, enabled, readOnly, onCloseCreation]);
   const observesViewport = creationOpen || running.length > 0;
   const previewViewport = useSyncExternalStore(
     observesViewport ? viewportStore.subscribe : noViewportSubscription,
@@ -446,7 +497,7 @@ export function HtmlWidgetWorkspace({
   };
   return (
     <>
-      {creationOpen && enabled && !readOnly ? (
+      {creationOpen && selectionActive && enabled && !readOnly ? (
         <PlacementSurface
           viewport={viewport}
           onCancel={onCloseCreation}
@@ -489,6 +540,7 @@ export function HtmlWidgetWorkspace({
           source={session.source}
           item={item}
           viewport={viewport}
+          onFocusBoard={onFocusBoard}
           onClose={() => stop(session.id)}
         />
       ))}

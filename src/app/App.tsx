@@ -338,6 +338,23 @@ export function App({
   const shortcutsButtonRef = useRef<HTMLButtonElement>(null);
   const shortcutsDialogRef = useRef<HTMLElement>(null);
   const workspaceRef = useRef<HTMLElement>(null);
+  const focusBoard = useCallback(() => {
+    workspaceRef.current?.focus({ preventScroll: true });
+  }, []);
+  const reclaimWidgetFocus = useCallback(
+    (event: React.PointerEvent<HTMLElement>) => {
+      const focused = globalThis.document.activeElement;
+      if (
+        focused instanceof HTMLIFrameElement &&
+        focused.classList.contains("html-widget-frame") &&
+        workspaceRef.current?.contains(focused) &&
+        event.target !== focused
+      ) {
+        focusBoard();
+      }
+    },
+    [focusBoard],
+  );
   const lastPointerWorldRef = useRef<Vec2 | null>(null);
   const localInkPreviewRef = useRef<{
     readonly previewId: string;
@@ -931,6 +948,9 @@ export function App({
     interaction,
     openShortcuts: () => setShortcutsOpen(true),
     onCreateHtmlWidget: createHtmlWidget,
+    onCancelHtmlWidgetPlacement: htmlWidgetPlacementOpen
+      ? () => setHtmlWidgetPlacementOpen(false)
+      : undefined,
     onFitAll: fitAll,
     onFitSelection: fitSelection,
     onTogglePenPreset: togglePenPreset,
@@ -985,6 +1005,8 @@ export function App({
         aria-label="Рабочая область доски"
         className="workspace board-workspace--minimal"
         ref={workspaceRef}
+        onPointerMoveCapture={reclaimWidgetFocus}
+        onPointerDownCapture={reclaimWidgetFocus}
         tabIndex={-1}
       >
         <BoardNotifications
@@ -1035,6 +1057,7 @@ export function App({
           key={document.id}
           creationOpen={htmlWidgetPlacementOpen}
           onCloseCreation={() => setHtmlWidgetPlacementOpen(false)}
+          onFocusBoard={focusBoard}
           scene={visibleScene}
           viewportStore={htmlWidgetViewport}
           documentController={documentController}

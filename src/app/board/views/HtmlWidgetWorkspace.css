@@ -113,3 +113,8 @@
   padding: 4px 8px;
   font-size: 11px;
 }
+
+.html-widget-running-actions button[aria-pressed="true"] {
+  background: #263d33;
+  color: #fff;
+}
