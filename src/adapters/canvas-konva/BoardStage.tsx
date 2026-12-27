@@ -1,4 +1,5 @@
 import Konva from "konva";
+import { watchIframeFocus } from "../../shared/iframe-focus";
 import {
   useCallback,
   useEffect,
@@ -601,6 +602,13 @@ export function BoardStage({
     window.addEventListener("blur", clearHeldSpace, true);
     return () => window.removeEventListener("blur", clearHeldSpace, true);
   }, []);
+  useEffect(() => {
+    if (!spacePressed) return;
+    return watchIframeFocus(() => {
+      spacePressedRef.current = false;
+      setSpacePressed(false);
+    });
+  }, [spacePressed]);
   const size = useElementSize(rootRef);
   const selectedObjectIdsKey = selectedObjectIds.join("|");
   const embeddedRasterSources = useMemo(

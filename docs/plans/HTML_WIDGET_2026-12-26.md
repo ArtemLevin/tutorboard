@@ -111,3 +111,10 @@ could stay pressed if keyup was delivered in the iframe. Real-browser
 regression coverage verifies post-click hotkeys, stroke styles, cancellation,
 undo, text/slider input, explicit keyboard mode, focus recovery, Space
 release and rejection of forged shortcut messages.
+
+Firefox may transfer keyboard focus without emitting a host blur, and may
+complete native range-control focus asynchronously. Both temporary keyboard
+tool trackers observe the actual focused iframe only while a key is held;
+focus handoff explicitly blurs the focused frame and rechecks once at the
+next paint if its native control still owns focus. No keyboard events cross
+the sandbox boundary.

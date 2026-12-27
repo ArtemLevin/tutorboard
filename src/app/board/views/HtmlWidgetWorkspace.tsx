@@ -275,6 +275,21 @@ function RunningFrame({
   const [keyboardMode, setKeyboardMode] = useState(false);
   const geometry = frameGeometry(item, viewport);
   useEffect(() => {
+    let pendingFocus: number | null = null;
+    const handoff = (current: HTMLIFrameElement) => {
+      current.blur();
+      onFocusBoard();
+      // Firefox may still be completing a native range-control click. Retry
+      // at the next rendered frame only if this iframe still owns focus.
+      if (pendingFocus !== null) window.cancelAnimationFrame(pendingFocus);
+      pendingFocus = window.requestAnimationFrame(() => {
+        pendingFocus = null;
+        if (frame.current === current && document.activeElement === current) {
+          current.blur();
+          onFocusBoard();
+        }
+      });
+    };
     const releaseFocus = (event: MessageEvent<unknown>) => {
       const current = frame.current;
       if (
@@ -293,13 +308,16 @@ function RunningFrame({
       // focus. It must never be able to dispatch a shortcut or board command.
       if (event.data.reason === "escape") {
         setKeyboardMode(false);
-        onFocusBoard();
+        handoff(current);
       } else if (event.data.reason === "pointer" && !keyboardMode) {
-        onFocusBoard();
+        handoff(current);
       }
     };
     window.addEventListener("message", releaseFocus);
-    return () => window.removeEventListener("message", releaseFocus);
+    return () => {
+      window.removeEventListener("message", releaseFocus);
+      if (pendingFocus !== null) window.cancelAnimationFrame(pendingFocus);
+    };
   }, [keyboardMode, onFocusBoard]);
   return (
     <div
