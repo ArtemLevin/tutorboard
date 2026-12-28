@@ -1,5 +1,28 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
+import { PDFDocument } from "pdf-lib";
 import { revealBoardToolDock } from "../e2e/board-tool-dock.js";
+
+test("Shift+S downloads a PDF of the board in Solo", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByTestId("board-stage")).toBeVisible();
+  await page.keyboard.press("l");
+  const bounds = await page.getByTestId("board-stage").boundingBox();
+  if (bounds === null) throw new Error("Missing board stage");
+  await page.mouse.move(bounds.x + 180, bounds.y + 150);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + 320, bounds.y + 240, { steps: 4 });
+  await page.mouse.up();
+  await expect(page.getByTestId("object-count")).toHaveText("1 объекта");
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.keyboard.press("Shift+S");
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("tutorboard-board.pdf");
+  const pdf = await PDFDocument.load(await readFile(await download.path()));
+  expect(pdf.getPageCount()).toBeGreaterThan(0);
+  await expect(page.getByTestId("object-count")).toHaveText("1 объекта");
+});
 
 test("Solo never uses lesson sync and exports an HTML widget for another browser", async ({
   page,

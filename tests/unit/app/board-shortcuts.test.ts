@@ -52,6 +52,26 @@ describe("board shortcuts", () => {
     ).toBeNull();
   });
 
+  it("resolves Shift+S for PDF export without requiring board write access", () => {
+    const chord = key("KeyS", { shiftKey: true });
+    expect(resolveBoardShortcut(chord, { readOnly: false })).toBe(
+      "document.export-pdf",
+    );
+    expect(resolveBoardShortcut(chord, { readOnly: true })).toBe(
+      "document.export-pdf",
+    );
+    expect(resolveBoardShortcut(key("KeyS"), { readOnly: false })).toBeNull();
+    const modifiers = ["ctrlKey", "altKey", "metaKey", "repeat"] as const;
+    for (const modifier of modifiers) {
+      expect(
+        resolveBoardShortcut(
+          { ...chord, [modifier]: true },
+          { readOnly: false },
+        ),
+      ).toBeNull();
+    }
+  });
+
   it("resolves line and lasso to distinct chords", () => {
     expect(resolveBoardShortcut(key("KeyL"), { readOnly: false })).toBe(
       "tool.line",

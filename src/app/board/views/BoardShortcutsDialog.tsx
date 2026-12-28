@@ -67,6 +67,10 @@ export function BoardShortcutsDialog({
             <dd>Создать HTML/SVG-виджет (если доступен)</dd>
           </div>
           <div>
+            <dt>{shortcutLabel("document.export-pdf")}</dt>
+            <dd>Сохранить доску в PDF (если доступно)</dd>
+          </div>
+          <div>
             <dt>Escape в HTML-виджете</dt>
             <dd>Вернуть клавиатуру доске без остановки HTML</dd>
           </div>
