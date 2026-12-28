@@ -58,6 +58,7 @@ export interface UseBoardKeyboardShortcutsOptions {
   readonly openShortcuts: () => void;
   readonly onCreateHtmlWidget?: (() => void) | undefined;
   readonly onCancelHtmlWidgetPlacement?: (() => void) | undefined;
+  readonly onExportPdfSnapshot?: (() => void) | undefined;
   readonly onFitAll: () => void;
   readonly onFitSelection: () => void;
   readonly onTogglePenPreset: () => void;
@@ -95,6 +96,7 @@ export function useBoardKeyboardShortcuts({
   openShortcuts,
   onCreateHtmlWidget,
   onCancelHtmlWidgetPlacement,
+  onExportPdfSnapshot,
   onFitAll,
   onFitSelection,
   onTogglePenPreset,
@@ -192,6 +194,24 @@ export function useBoardKeyboardShortcuts({
       if (event.altKey || event.ctrlKey || event.metaKey || editing) return;
 
       const action = resolveBoardShortcut(event, { readOnly });
+      if (action === "document.export-pdf") {
+        if (
+          onExportPdfSnapshot === undefined ||
+          event.defaultPrevented ||
+          event.isComposing ||
+          event.target instanceof HTMLSelectElement ||
+          (event.target instanceof Element &&
+            event.target.closest('[role="dialog"]') !== null) ||
+          settingsOpen ||
+          shortcutsOpen ||
+          geometryOpen ||
+          plots.editor !== null
+        )
+          return;
+        event.preventDefault();
+        onExportPdfSnapshot();
+        return;
+      }
       if (action === "widget.html.create") {
         if (
           onCreateHtmlWidget === undefined ||
@@ -392,6 +412,7 @@ export function useBoardKeyboardShortcuts({
     openShortcuts,
     onCreateHtmlWidget,
     onCancelHtmlWidgetPlacement,
+    onExportPdfSnapshot,
     onFitAll,
     onFitSelection,
     onTogglePenPreset,

@@ -931,6 +931,11 @@ export function App({
         }
       : undefined;
 
+  const exportPdfSnapshot =
+    onExportPdfSnapshot === undefined
+      ? undefined
+      : () => onExportPdfSnapshot(getDocument());
+
   useBoardKeyboardShortcuts({
     activeTool,
     clipboard,
@@ -951,6 +956,7 @@ export function App({
     onCancelHtmlWidgetPlacement: htmlWidgetPlacementOpen
       ? () => setHtmlWidgetPlacementOpen(false)
       : undefined,
+    onExportPdfSnapshot: exportPdfSnapshot,
     onFitAll: fitAll,
     onFitSelection: fitSelection,
     onTogglePenPreset: togglePenPreset,
@@ -1128,11 +1134,7 @@ export function App({
             media={media}
             onCreatePlot={plots.create}
             onCreateHtmlWidget={createHtmlWidget}
-            onExportPdfSnapshot={
-              onExportPdfSnapshot === undefined
-                ? undefined
-                : () => onExportPdfSnapshot(getDocument())
-            }
+            onExportPdfSnapshot={exportPdfSnapshot}
             onExportPngSnapshot={
               onExportPngSnapshot === undefined
                 ? undefined

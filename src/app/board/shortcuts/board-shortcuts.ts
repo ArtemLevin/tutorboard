@@ -17,6 +17,7 @@ export type BoardShortcutAction =
   | "tool.spotlight"
   | "plot.create"
   | "widget.html.create"
+  | "document.export-pdf"
   | "viewport.fit-all"
   | "viewport.fit-selection"
   | "pen.preset.toggle"
@@ -141,6 +142,13 @@ export const boardShortcutBindings: readonly BoardShortcutBinding[] = [
     code: "KeyW",
     display: "W",
     requiresWrite: true,
+  },
+  {
+    action: "document.export-pdf",
+    code: "KeyS",
+    display: "Shift+S",
+    requiresWrite: false,
+    shift: true,
   },
   { action: "color.1", code: "Digit1", display: "1", requiresWrite: true },
   { action: "color.2", code: "Digit2", display: "2", requiresWrite: true },

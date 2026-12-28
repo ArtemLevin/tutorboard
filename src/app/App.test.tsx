@@ -612,6 +612,52 @@ describe("App", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("exports the latest committed board as PDF with the physical Shift+S chord", () => {
+    const onExportPdfSnapshot = vi.fn();
+    const onDocumentChange = vi.fn();
+    render(
+      <App
+        onDocumentChange={onDocumentChange}
+        onExportPdfSnapshot={onExportPdfSnapshot}
+      />,
+    );
+
+    fireEvent.keyDown(window, { code: "KeyL", key: "l" });
+    fireEvent.click(screen.getByRole("button", { name: "Завершить жест" }));
+    const chord = { code: "KeyS", key: "Ы", shiftKey: true };
+    expect(fireEvent.keyDown(window, chord)).toBe(false);
+    expect(onExportPdfSnapshot).toHaveBeenCalledTimes(1);
+    const latestDocument = onDocumentChange.mock.calls.at(-1)?.[0];
+    expect(latestDocument.order).toHaveLength(1);
+    expect(onExportPdfSnapshot).toHaveBeenCalledWith(latestDocument);
+    fireEvent.keyDown(window, { ...chord, repeat: true });
+    fireEvent.keyDown(window, { ...chord, isComposing: true });
+    fireEvent.keyDown(
+      screen.getByRole("spinbutton", { name: "Толщина инструмента" }),
+      chord,
+    );
+    expect(onExportPdfSnapshot).toHaveBeenCalledTimes(1);
+
+    fireEvent.keyDown(window, { key: "?", shiftKey: true });
+    expect(screen.getByText("Shift+S")).toBeInTheDocument();
+    fireEvent.keyDown(window, chord);
+    expect(onExportPdfSnapshot).toHaveBeenCalledTimes(1);
+  });
+
+  it("only exports from a read-only board when the export capability is provided", () => {
+    const onExportPdfSnapshot = vi.fn();
+    const { rerender } = render(
+      <App readOnly onExportPdfSnapshot={onExportPdfSnapshot} />,
+    );
+    const chord = { code: "KeyS", key: "S", shiftKey: true };
+    expect(fireEvent.keyDown(window, chord)).toBe(false);
+    expect(onExportPdfSnapshot).toHaveBeenCalledTimes(1);
+
+    rerender(<App readOnly />);
+    expect(fireEvent.keyDown(window, chord)).toBe(true);
+    expect(onExportPdfSnapshot).toHaveBeenCalledTimes(1);
+  });
+
   it("composes a drawing gesture into one document command", () => {
     render(<App />);
 
