@@ -365,3 +365,169 @@ test("@smoke widget messages cannot simulate board keyboard shortcuts", async ({
   await expect(page.getByTestId("object-count")).toHaveText("1 объекта");
   await expect(page.locator("iframe")).toHaveCount(1);
 });
+
+test("@smoke imports standalone SVG, fits the drawing, runs in isolation and preserves source", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await openPlacement(page);
+  const surface = page.getByLabel("Выделение области HTML-виджета");
+  const bounds = await surface.boundingBox();
+  if (bounds === null) throw new Error("Missing placement surface");
+  await page.mouse.move(bounds.x + 120, bounds.y + 120);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + 400, bounds.y + 300, { steps: 4 });
+  await page.mouse.up();
+  const editor = page.getByRole("dialog", { name: "Редактор HTML-виджета" });
+  const source = `<?xml version="1.0" encoding="UTF-8"?>
+<!-- original drawing -->
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "https://example.invalid/svg.dtd">
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300">
+  <rect id="drawing" width="600" height="300" fill="#227766" onclick="this.setAttribute('fill','#995500')"/>
+  <text id="isolation" x="30" y="40" fill="white">wait</text>
+  <script>try { parent.document.body.dataset.svgEscape = 'bad'; } catch { document.querySelector('#isolation').textContent = 'isolated'; }</script>
+</svg>`;
+  const input = editor.getByLabel("Загрузить HTML или SVG");
+  await input.setInputFiles({
+    name: "drawing.svg",
+    mimeType: "image/svg+xml",
+    buffer: Buffer.from(source),
+  });
+  const code = editor.getByLabel("HTML-код");
+  await expect(code).toHaveValue(source);
+  await expect(editor.getByRole("status")).toHaveText("Формат: SVG");
+
+  // A rejected file never overwrites the existing draft.
+  await input.setInputFiles({
+    name: "bad.svg",
+    mimeType: "image/svg+xml",
+    buffer: Buffer.from("<html>wrong format</html>"),
+  });
+  await expect(editor.getByRole("alert")).toContainText("корневой элемент");
+  await expect(code).toHaveValue(source);
+  await editor.getByRole("button", { name: "Сохранить и запустить" }).click();
+
+  const frame = page.frameLocator('iframe[title="Работающая HTML-страница"]');
+  const svg = frame.locator("svg");
+  const drawing = frame.locator("#drawing");
+  await expect(svg).toHaveAttribute("viewBox", "0 0 600 300");
+  await expect(svg).toHaveAttribute("preserveAspectRatio", "xMidYMid meet");
+  await expect(frame.locator("#isolation")).toHaveText("isolated");
+  const svgDimensions = await svg.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    return {
+      width: rect.width,
+      height: rect.height,
+      viewportWidth: innerWidth,
+      viewportHeight: innerHeight,
+    };
+  });
+  expect(svgDimensions.width).toBeCloseTo(svgDimensions.viewportWidth, 0);
+  expect(svgDimensions.height).toBeCloseTo(svgDimensions.viewportHeight, 0);
+  const drawingDimensions = await drawing.boundingBox();
+  if (drawingDimensions === null) throw new Error("Missing SVG drawing");
+  expect(drawingDimensions.width / drawingDimensions.height).toBeCloseTo(2, 1);
+  await drawing.click();
+  await expect(drawing).toHaveAttribute("fill", "#995500");
+  await expect(page.locator("body")).not.toHaveAttribute(
+    "data-svg-escape",
+    "bad",
+  );
+  await expect(
+    page.getByRole("region", { name: "Рабочая область доски" }),
+  ).toBeFocused();
+  await page.keyboard.press("p");
+  await expect(page.getByTestId("board-stage")).toHaveAttribute(
+    "data-drawing-mode",
+    "drawing.pen",
+  );
+  // Continue the lesson around the running SVG, retaining its runtime state.
+  await page.mouse.move(bounds.x + 450, bounds.y + 430);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + 620, bounds.y + 480, { steps: 6 });
+  await page.mouse.up();
+  await expect(page.getByTestId("object-count")).toHaveText("2 объекта");
+  await expect(drawing).toHaveAttribute("fill", "#995500");
+  await page.keyboard.press("Control+z");
+  await expect(page.getByTestId("object-count")).toHaveText("1 объекта");
+  await expect(drawing).toHaveAttribute("fill", "#995500");
+  await page.getByRole("button", { name: "Выйти из виджета" }).click();
+  await expect(page.getByTestId("persistence-status")).toHaveText(
+    "Сохранено локально",
+  );
+  await page.reload();
+  await expect(page.getByTestId("object-count")).toHaveText("1 объекта");
+  await expect(page.locator("iframe")).toHaveCount(0);
+  await page.keyboard.press("v");
+  await page.mouse.click(bounds.x + 200, bounds.y + 180);
+  await page.getByRole("button", { name: "Редактировать HTML" }).click();
+  await expect(editor.getByLabel("HTML-код")).toHaveValue(source);
+  await expect(editor.getByRole("status")).toHaveText("Формат: SVG");
+  await editor.getByRole("button", { name: "Сохранить и запустить" }).click();
+  await expect(svg).toHaveAttribute("viewBox", "0 0 600 300");
+  await expect(drawing).toHaveAttribute("fill", "#227766");
+});
+
+test("@smoke pasted SVG fits an existing viewBox while imported HTML keeps its layout", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await placeFromShortcut(
+    page,
+    { x: 120, y: 120 },
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -20 100 50" width="10" height="5"><rect x="-10" y="-20" width="100" height="50"/></svg>',
+  );
+  const first = page
+    .frameLocator('iframe[title="Работающая HTML-страница"]')
+    .first();
+  await expect(first.locator("svg")).toHaveAttribute(
+    "viewBox",
+    "-10 -20 100 50",
+  );
+  await expect(first.locator("svg")).toHaveCSS("width", "280px");
+  await expect(first.locator("svg")).toHaveCSS("height", "180px");
+  await page.getByTestId("board-stage").focus();
+  await page.keyboard.press("w");
+  const surface = page.getByLabel("Выделение области HTML-виджета");
+  const bounds = await surface.boundingBox();
+  if (bounds === null) throw new Error("Missing placement surface");
+  await page.mouse.move(bounds.x + 580, bounds.y + 140);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + 860, bounds.y + 320);
+  await page.mouse.up();
+  const editor = page.getByRole("dialog", { name: "Редактор HTML-виджета" });
+  const html =
+    '<!doctype html><svg width="40" height="20"><rect width="40" height="20"/></svg><p>HTML</p>';
+  await editor.getByLabel("Загрузить HTML или SVG").setInputFiles({
+    name: "lesson.html",
+    mimeType: "text/html",
+    buffer: Buffer.from(html),
+  });
+  await expect(editor.getByLabel("HTML-код")).toHaveValue(html);
+  await expect(editor.getByRole("status")).toHaveText("Формат: HTML");
+  await editor.getByRole("button", { name: "Сохранить и запустить" }).click();
+  const second = page
+    .frameLocator('iframe[title="Работающая HTML-страница"]')
+    .nth(1);
+  await expect(second.getByText("HTML")).toBeVisible();
+  await expect(second.locator("svg")).toHaveCSS("width", "40px");
+  await expect(second.locator("svg")).toHaveCSS("height", "20px");
+  await expect(first.locator("svg")).toHaveCSS("width", "280px");
+});
+
+test("@smoke SVG without viewBox or dimensions fits its geometry, including negative coordinates", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await placeFromShortcut(
+    page,
+    { x: 120, y: 120 },
+    '<svg xmlns="http://www.w3.org/2000/svg"><rect x="-100" y="-40" width="200" height="80"/></svg>',
+  );
+  const frame = page.frameLocator('iframe[title="Работающая HTML-страница"]');
+  await expect(frame.locator("svg")).toHaveAttribute(
+    "viewBox",
+    "-105 -45 210 90",
+  );
+  await expect(frame.locator("rect")).toBeVisible();
+});
