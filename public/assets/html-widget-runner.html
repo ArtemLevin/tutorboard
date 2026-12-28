@@ -7,6 +7,66 @@
 </head>
 <body>
 <script>
+  // Scale only a standalone SVG root. HTML pages with embedded SVG keep
+  // their own layout. Everything here runs in the opaque-origin frame.
+  function fitStandaloneSvg() {
+    const body = document.body;
+    const svg = body?.firstElementChild;
+    if (!(svg instanceof SVGSVGElement) || body.children.length !== 1) return;
+    if ([...body.childNodes].some(node =>
+      node.nodeType === Node.TEXT_NODE && node.textContent.trim())) return;
+
+    // Firefox returns null for an absent viewBox; Chromium exposes a zero rect.
+    const box = svg.viewBox.baseVal;
+    if (!(box && box.width > 0 && box.height > 0)) {
+      const explicitLength = (name) => {
+        if (!svg.hasAttribute(name)) return 0;
+        const length = svg[name].baseVal;
+        return length.unitType === SVGLength.SVG_LENGTHTYPE_PERCENTAGE
+          ? 0 : length.value;
+      };
+      const width = explicitLength("width");
+      const height = explicitLength("height");
+      if (Number.isFinite(width) && Number.isFinite(height) && width > 0 && height > 0) {
+        svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      } else {
+        // With no absolute dimensions, derive a viewBox from the actual
+        // geometry. A small margin leaves ordinary outline strokes visible.
+        let bounds;
+        try {
+          bounds = svg.getBBox();
+        } catch (error) {
+          // A non-renderable SVG (e.g. display:none) has no measurable box.
+          if (!(error instanceof DOMException)) throw error;
+          bounds = null;
+        }
+        if (bounds && [bounds.x, bounds.y, bounds.width, bounds.height].every(Number.isFinite)
+            && (bounds.width > 0 || bounds.height > 0)) {
+          const margin = Math.max(bounds.width, bounds.height) * 0.025;
+          svg.setAttribute("viewBox", `${bounds.x - margin} ${bounds.y - margin} ${bounds.width + 2 * margin} ${bounds.height + 2 * margin}`);
+        } else {
+          svg.setAttribute("viewBox", "0 0 300 150");
+        }
+      }
+    }
+    // Runtime-only layout: saved source is untouched. Always fit the complete
+    // drawing without distortion, regardless of the aspect ratio of the frame.
+    svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    for (const element of [document.documentElement, body, svg]) {
+      element.style.setProperty("width", "100%", "important");
+      element.style.setProperty("height", "100%", "important");
+      element.style.setProperty("margin", "0", "important");
+      element.style.setProperty("padding", "0", "important");
+      element.style.setProperty("box-sizing", "border-box", "important");
+    }
+    svg.style.setProperty("display", "block", "important");
+    svg.style.setProperty("max-width", "none", "important");
+    svg.style.setProperty("max-height", "none", "important");
+    svg.style.setProperty("min-width", "0", "important");
+    svg.style.setProperty("min-height", "0", "important");
+    body.style.setProperty("overflow", "hidden", "important");
+  }
+
   // The host creates this document with sandbox="allow-scripts". Never run
   // source in the board's origin, and never accept messages after activation.
   function receiveSource(event) {
@@ -41,8 +101,24 @@
       if (event.isTrusted && event.key === "Escape" && !event.isComposing)
         focusBoard("escape");
     }, true);
-    document.write(message.html);
+    const svgStart = message.svgStart;
+    const standaloneSvg = Number.isInteger(svgStart) && svgStart >= 0 &&
+      svgStart < message.html.length &&
+      /^<svg(?=[\s/>])/.test(message.html.slice(svgStart, svgStart + 5));
+    if (standaloneSvg) {
+      // XML metadata/DTD is deliberately not evaluated. Embed the original
+      // root as inline SVG so animations and trusted scripts remain live.
+      document.write("<!doctype html><html><head><meta charset='utf-8'></head><body>" +
+        message.html.slice(svgStart) + "</body></html>");
+    } else {
+      document.write(message.html);
+    }
     document.close();
+    if (standaloneSvg) {
+      if (document.readyState === "loading")
+        document.addEventListener("DOMContentLoaded", fitStandaloneSvg, { once: true });
+      else fitStandaloneSvg();
+    }
   }
   window.addEventListener("message", receiveSource);
 </script>

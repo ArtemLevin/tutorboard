@@ -20,6 +20,12 @@ import {
 import type { BoardDocumentController } from "../controllers/useBoardDocumentController";
 import type { BoardSelectionController } from "../controllers/useBoardSelectionController";
 import { htmlWidgetPlacement, type Placement } from "../html-widget-placement";
+import {
+  readWidgetFile,
+  svgWidgetRootOffset,
+  widgetSourceError,
+  type WidgetFileResult,
+} from "../html-widget-source";
 import type { HtmlWidgetViewportStore } from "../html-widget-viewport";
 import "./HtmlWidgetWorkspace.css";
 
@@ -135,9 +141,22 @@ function Editor({
     draft.kind === "edit" ? draft.original.html : "",
   );
   const [error, setError] = useState<string | null>(null);
+  const [reading, setReading] = useState(false);
+  const fileRequest = useRef({ generation: 0 });
+  const sourceError = widgetSourceError(source);
+  const format =
+    sourceError === null
+      ? svgWidgetRootOffset(source) === null
+        ? "HTML"
+        : "SVG"
+      : null;
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     dialog.current?.showModal();
+    const requests = fileRequest.current;
+    return () => {
+      requests.generation++;
+    };
   }, []);
   return (
     <dialog
@@ -153,33 +172,70 @@ function Editor({
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          if (!source.trim()) return;
+          if (reading || sourceError !== null) return;
           setError(onSave(source));
         }}
       >
-        <h2>HTML-виджет</h2>
+        <h2>HTML / SVG-виджет</h2>
         <p>
-          Вставьте автономную HTML-страницу с CSS и JavaScript. Запускайте
-          только доверенный код. Внешние ресурсы ограничены.
+          Вставьте автономный HTML или SVG. Запускайте только доверенный код.
+          Внешние ресурсы ограничены.
         </p>
+        <div className="html-widget-source-tools">
+          <label className="html-widget-file">
+            <span>Загрузить файл</span>
+            <input
+              type="file"
+              aria-label="Загрузить HTML или SVG"
+              accept=".html,.htm,.svg,text/html,image/svg+xml"
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                event.currentTarget.value = "";
+                if (file === undefined) return;
+                const request = ++fileRequest.current.generation;
+                setReading(true);
+                setError(null);
+                const finish = (result: WidgetFileResult) => {
+                  if (request !== fileRequest.current.generation) return;
+                  setReading(false);
+                  if (result.ok) setSource(result.source);
+                  else setError(result.error);
+                };
+                void readWidgetFile(file).then(finish, () =>
+                  finish({ ok: false, error: "Не удалось прочитать файл." }),
+                );
+              }}
+            />
+          </label>
+          <span role="status">
+            {reading
+              ? "Чтение файла…"
+              : format === null
+                ? "HTML или SVG"
+                : `Формат: ${format}`}
+          </span>
+        </div>
         <textarea
           autoFocus
           aria-label="HTML-код"
           value={source}
-          maxLength={maximumHtmlWidgetSourceLength}
           spellCheck={false}
-          placeholder="<!doctype html>..."
+          placeholder="<!doctype html>… или <svg viewBox=…>…</svg>"
           onChange={(event) => {
+            fileRequest.current.generation++;
+            setReading(false);
             setSource(event.currentTarget.value);
             setError(null);
           }}
         />
-        {error === null ? null : <p role="alert">{error}</p>}
+        {error !== null || (source.length > 0 && sourceError !== null) ? (
+          <p role="alert">{error ?? sourceError}</p>
+        ) : null}
         <div className="html-widget-editor-actions">
           <button type="button" onClick={onCancel}>
             Отмена
           </button>
-          <button type="submit" disabled={!source.trim()}>
+          <button type="submit" disabled={reading || sourceError !== null}>
             Сохранить и запустить
           </button>
         </div>
@@ -270,6 +326,7 @@ function RunningFrame({
   readonly onClose: () => void;
   readonly onFocusBoard: () => void;
 }) {
+  const svgStart = useMemo(() => svgWidgetRootOffset(source), [source]);
   const sent = useRef(false);
   const frame = useRef<HTMLIFrameElement>(null);
   const [keyboardMode, setKeyboardMode] = useState(false);
@@ -363,7 +420,7 @@ function RunningFrame({
           if (sent.current) return;
           sent.current = true;
           event.currentTarget.contentWindow?.postMessage(
-            { kind: "tutorboard.html-widget.run", html: source },
+            { kind: "tutorboard.html-widget.run", html: source, svgStart },
             "*",
           );
         }}
@@ -474,7 +531,7 @@ export function HtmlWidgetWorkspace({
       !html.trim() ||
       html.length > maximumHtmlWidgetSourceLength
     )
-      return "Некорректный HTML или запись недоступна.";
+      return "Некорректный HTML/SVG-код или запись недоступна.";
     const object: HtmlWidgetObject =
       draft.kind === "edit"
         ? { ...draft.original, html }

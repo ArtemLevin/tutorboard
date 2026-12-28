@@ -118,3 +118,26 @@ tool trackers observe the actual focused iframe only while a key is held;
 focus handoff explicitly blurs the focused frame and rechecks once at the
 next paint if its native control still owns focus. No keyboard events cross
 the sandbox boundary.
+
+### HTML/SVG input — 28 December 2026
+
+One W shortcut and the existing widget editor accept pasted source and local
+.html, .htm and .svg files. Detect the SVG root lexically, without creating an
+untrusted DOM in the board's origin. File reads are bounded before allocation,
+decoded as UTF-8 or BOM-marked UTF-16, and checked against the existing
+100,000 UTF-16-unit limit without truncation; an invalid file leaves the
+current draft intact. Stale reads cannot replace newer edits.
+
+Store the exact decoded source in the existing widget.html field. No schema,
+command, synchronization or migration change. The runner receives a root
+offset and embeds standalone SVG in its sandbox; XML declarations, DTDs and
+custom entities are not evaluated. All existing CSP and sandbox permissions
+remain unchanged. HTML documents containing SVG keep their normal layout.
+The runtime fits a standalone root with a preserved valid viewBox, numeric
+intrinsic dimensions or measured bounds and xMidYMid meet; these changes
+never modify the saved source. Unsupported/unmeasurable geometry falls back
+to a 300 × 150 viewBox. Source with external resources remains unsupported.
+Only one standalone SVG root is auto-fitted. Static exports remain placeholders,
+and runtime state is still disposable. Targeted coverage includes import,
+format detection, validation, proportions, source round-trip, isolated script
+execution, post-SVG keyboard restoration and embedded-SVG HTML compatibility.

@@ -64,7 +64,7 @@ export function BoardShortcutsDialog({
           </div>
           <div>
             <dt>{shortcutLabel("widget.html.create")}</dt>
-            <dd>Создать HTML-виджет (если доступен)</dd>
+            <dd>Создать HTML/SVG-виджет (если доступен)</dd>
           </div>
           <div>
             <dt>Escape в HTML-виджете</dt>

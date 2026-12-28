@@ -4,6 +4,17 @@ on:
   push:
     branches:
       - release/html-widget-solo-20261226
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/solo-html-release.yml"
+      - "deploy/solo/**"
+      - "public/assets/html-widget-runner.html"
+      - "src/app/board/html-widget-*.ts"
+      - "src/app/board/views/HtmlWidgetWorkspace.*"
+      - "tests/e2e/html-widget.spec.ts"
+      - "tests/solo/**"
   workflow_dispatch:
 
 permissions:
@@ -15,7 +26,9 @@ concurrency:
 
 jobs:
   solo-release:
-    if: github.ref == 'refs/heads/release/html-widget-solo-20261226'
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/release/html-widget-solo-20261226'
+    env:
+      RELEASE_BASENAME: ${{ github.event_name == 'pull_request' && format('TutorBoard-Solo-{0}', github.sha) || 'TutorBoard-Solo-20261227-r2' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -46,11 +59,11 @@ jobs:
       - name: Test real Solo server and HTML widget lifecycle in both browsers
         run: npx playwright test --config playwright.solo.config.ts --retries=0
       - name: Package verified Solo build
-        run: python3 deploy/solo/package.py --output release/TutorBoard-Solo-20261227-r2.zip
+        run: python3 deploy/solo/package.py --output "release/${RELEASE_BASENAME}.zip"
       - name: Retain verified release archive
         uses: actions/upload-artifact@v4
         with:
-          name: TutorBoard-Solo-20261227-r2
+          name: ${{ env.RELEASE_BASENAME }}
           path: release/
           if-no-files-found: error
           retention-days: 30
