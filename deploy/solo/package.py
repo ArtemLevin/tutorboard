@@ -26,7 +26,7 @@ def main():
     output.parent.mkdir(parents=True, exist_ok=True)
     with ZipFile(output, "w", ZIP_DEFLATED, compresslevel=9) as archive:
         root = Path(__file__).resolve().parent
-        for name in ("serve.py", "Start-Solo.cmd", "README.md"):
+        for name in ("serve.py", "widget_ai.py", "Start-Solo.cmd", "README.md"):
             archive.write(root / name, name)
         for file in sorted(dist.rglob("*")):
             if file.is_symlink():

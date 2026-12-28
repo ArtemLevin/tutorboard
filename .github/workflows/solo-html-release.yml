@@ -12,7 +12,10 @@ on:
       - "deploy/solo/**"
       - "public/assets/html-widget-runner.html"
       - "src/app/board/html-widget-*.ts"
+      - "src/adapters/widget-ai-http/**"
+      - "scripts/architecture-rules.mjs"
       - "src/app/board/views/HtmlWidgetWorkspace.*"
+      - "src/app/board/views/AiWidgetForm.tsx"
       - "tests/e2e/html-widget.spec.ts"
       - "tests/solo/**"
   workflow_dispatch:
@@ -51,7 +54,7 @@ jobs:
       - name: Production dependency security gate
         run: npm audit --omit=dev --audit-level=high
       - name: Verify the isolated static server
-        run: python3 -m unittest discover -s deploy/solo -p test_serve.py
+        run: python3 -m unittest discover -s deploy/solo -p 'test_*.py'
       - name: Build Solo with backend features disabled
         run: npm run build:solo
       - name: Install Chromium and Firefox

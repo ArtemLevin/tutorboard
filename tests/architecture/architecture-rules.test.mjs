@@ -266,5 +266,17 @@ describe("architecture rules", () => {
         'const response = globalThis.fetch("https://example.test");',
       ),
     ).toEqual([]);
+    expect(
+      analyze(
+        "adapters/widget-ai-http/public.ts",
+        'const response = fetch("/api/solo/widget-ai/status");',
+      ),
+    ).toEqual([]);
+    expect(
+      analyze(
+        "adapters/persistence-dexie/repository.ts",
+        'const response = fetch("/api/solo/widget-ai/status");',
+      ),
+    ).toEqual([expect.objectContaining({ invariant: "ARCH-003" })]);
   });
 });

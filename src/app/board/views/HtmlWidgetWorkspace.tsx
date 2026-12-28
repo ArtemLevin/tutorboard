@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -26,6 +27,8 @@ import {
   widgetSourceError,
   type WidgetFileResult,
 } from "../html-widget-source";
+import { generateAiSource, type AiRequest } from "../html-widget-ai";
+import { AiWidgetForm } from "./AiWidgetForm";
 import type { HtmlWidgetViewportStore } from "../html-widget-viewport";
 import "./HtmlWidgetWorkspace.css";
 
@@ -132,11 +135,20 @@ function Editor({
   draft,
   onCancel,
   onSave,
+  onGenerate,
+  aiPending,
 }: {
   readonly draft: Draft;
   readonly onCancel: () => void;
   readonly onSave: (source: string) => string | null;
+  readonly onGenerate?: (
+    request: AiRequest,
+    token: string,
+    autoRun: boolean,
+  ) => void;
+  readonly aiPending: boolean;
 }) {
+  const [aiMode, setAiMode] = useState(false);
   const [source, setSource] = useState(
     draft.kind === "edit" ? draft.original.html : "",
   );
@@ -169,77 +181,103 @@ function Editor({
       }}
       onKeyDown={(event) => event.stopPropagation()}
     >
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (reading || sourceError !== null) return;
-          setError(onSave(source));
-        }}
-      >
-        <h2>HTML / SVG-виджет</h2>
-        <p>
-          Вставьте автономный HTML или SVG. Запускайте только доверенный код.
-          Внешние ресурсы ограничены.
-        </p>
-        <div className="html-widget-source-tools">
-          <label className="html-widget-file">
-            <span>Загрузить файл</span>
-            <input
-              type="file"
-              aria-label="Загрузить HTML или SVG"
-              accept=".html,.htm,.svg,text/html,image/svg+xml"
-              onChange={(event) => {
-                const file = event.currentTarget.files?.[0];
-                event.currentTarget.value = "";
-                if (file === undefined) return;
-                const request = ++fileRequest.current.generation;
-                setReading(true);
-                setError(null);
-                const finish = (result: WidgetFileResult) => {
-                  if (request !== fileRequest.current.generation) return;
-                  setReading(false);
-                  if (result.ok) setSource(result.source);
-                  else setError(result.error);
-                };
-                void readWidgetFile(file).then(finish, () =>
-                  finish({ ok: false, error: "Не удалось прочитать файл." }),
-                );
-              }}
-            />
-          </label>
-          <span role="status">
-            {reading
-              ? "Чтение файла…"
-              : format === null
-                ? "HTML или SVG"
-                : `Формат: ${format}`}
-          </span>
+      {onGenerate ? (
+        <div className="html-widget-ai-tabs">
+          <button
+            type="button"
+            aria-pressed={!aiMode}
+            onClick={() => setAiMode(false)}
+          >
+            HTML / SVG
+          </button>
+          <button
+            type="button"
+            aria-pressed={aiMode}
+            onClick={() => setAiMode(true)}
+          >
+            AI-генерация
+          </button>
         </div>
-        <textarea
-          autoFocus
-          aria-label="HTML-код"
-          value={source}
-          spellCheck={false}
-          placeholder="<!doctype html>… или <svg viewBox=…>…</svg>"
-          onChange={(event) => {
-            fileRequest.current.generation++;
-            setReading(false);
-            setSource(event.currentTarget.value);
-            setError(null);
-          }}
+      ) : null}
+      {aiMode && onGenerate ? (
+        <AiWidgetForm
+          onGenerate={onGenerate}
+          onCancel={onCancel}
+          pending={aiPending}
         />
-        {error !== null || (source.length > 0 && sourceError !== null) ? (
-          <p role="alert">{error ?? sourceError}</p>
-        ) : null}
-        <div className="html-widget-editor-actions">
-          <button type="button" onClick={onCancel}>
-            Отмена
-          </button>
-          <button type="submit" disabled={reading || sourceError !== null}>
-            Сохранить и запустить
-          </button>
-        </div>
-      </form>
+      ) : (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (reading || sourceError !== null) return;
+            setError(onSave(source));
+          }}
+        >
+          <h2>HTML / SVG-виджет</h2>
+          <p>
+            Вставьте автономный HTML или SVG. Запускайте только доверенный код.
+            Внешние ресурсы ограничены.
+          </p>
+          <div className="html-widget-source-tools">
+            <label className="html-widget-file">
+              <span>Загрузить файл</span>
+              <input
+                type="file"
+                aria-label="Загрузить HTML или SVG"
+                accept=".html,.htm,.svg,text/html,image/svg+xml"
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  event.currentTarget.value = "";
+                  if (file === undefined) return;
+                  const request = ++fileRequest.current.generation;
+                  setReading(true);
+                  setError(null);
+                  const finish = (result: WidgetFileResult) => {
+                    if (request !== fileRequest.current.generation) return;
+                    setReading(false);
+                    if (result.ok) setSource(result.source);
+                    else setError(result.error);
+                  };
+                  void readWidgetFile(file).then(finish, () =>
+                    finish({ ok: false, error: "Не удалось прочитать файл." }),
+                  );
+                }}
+              />
+            </label>
+            <span role="status">
+              {reading
+                ? "Чтение файла…"
+                : format === null
+                  ? "HTML или SVG"
+                  : `Формат: ${format}`}
+            </span>
+          </div>
+          <textarea
+            autoFocus
+            aria-label="HTML-код"
+            value={source}
+            spellCheck={false}
+            placeholder="<!doctype html>… или <svg viewBox=…>…</svg>"
+            onChange={(event) => {
+              fileRequest.current.generation++;
+              setReading(false);
+              setSource(event.currentTarget.value);
+              setError(null);
+            }}
+          />
+          {error !== null || (source.length > 0 && sourceError !== null) ? (
+            <p role="alert">{error ?? sourceError}</p>
+          ) : null}
+          <div className="html-widget-editor-actions">
+            <button type="button" onClick={onCancel}>
+              Отмена
+            </button>
+            <button type="submit" disabled={reading || sourceError !== null}>
+              Сохранить и запустить
+            </button>
+          </div>
+        </form>
+      )}
     </dialog>
   );
 }
@@ -463,6 +501,35 @@ export function HtmlWidgetWorkspace({
 }) {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [running, setRunning] = useState<readonly RunningWidget[]>([]);
+  const boardId = documentController.document.id;
+  const [aiNotice, setAiNotice] = useState<{
+    boardId: typeof boardId;
+    pending: boolean;
+    message: string;
+  } | null>(null);
+  const activeAi = useRef<AbortController | null>(null);
+  const latestCommit = useRef<
+    | ((
+        target: Draft,
+        html: string,
+        autoRun: boolean,
+        select: boolean,
+      ) => string | null)
+    | null
+  >(null);
+  useLayoutEffect(
+    () => () => {
+      activeAi.current?.abort();
+      activeAi.current = null;
+    },
+    [boardId, enabled, readOnly],
+  );
+  if (
+    aiNotice !== null &&
+    (aiNotice.boardId !== boardId ||
+      (aiNotice.pending && (!enabled || readOnly)))
+  )
+    setAiNotice(null);
   useEffect(() => {
     if (creationOpen && (!selectionActive || !enabled || readOnly)) {
       onCloseCreation();
@@ -523,23 +590,27 @@ export function HtmlWidgetWorkspace({
       (draft.kind === "edit" && widget !== draft.original))
   )
     setDraft(null);
-  const save = (html: string): string | null => {
+  const commit = (
+    target: Draft,
+    html: string,
+    autoRun: boolean,
+    select: boolean,
+  ): string | null => {
     if (
       readOnly ||
       !enabled ||
-      draft === null ||
       !html.trim() ||
       html.length > maximumHtmlWidgetSourceLength
     )
       return "Некорректный HTML/SVG-код или запись недоступна.";
     const object: HtmlWidgetObject =
-      draft.kind === "edit"
-        ? { ...draft.original, html }
+      target.kind === "edit"
+        ? { ...target.original, html }
         : {
             id: boardObjectId(`object:${crypto.randomUUID()}`),
             kind: "widget.html",
             html,
-            ...draft.placement,
+            ...target.placement,
             groupId: null,
             locked: false,
             visible: true,
@@ -555,23 +626,93 @@ export function HtmlWidgetWorkspace({
           };
     const metadata = documentController.createCommandMetadata();
     const result = documentController.commitCommand(
-      draft.kind === "edit"
+      target.kind === "edit"
         ? {
             ...metadata,
             kind: "core.objects.replace",
-            originals: [draft.original],
+            originals: [target.original],
             replacements: [object],
           }
         : { ...metadata, kind: "core.objects.add", objects: [object] },
     );
     if (!result.ok) return result.error.message;
-    selection.selectObject(object.id);
-    setDraft(null);
-    run(object.id, html);
+    if (select) selection.selectObject(object.id);
+    if (autoRun) run(object.id, html);
     return null;
+  };
+  useLayoutEffect(() => {
+    latestCommit.current = commit;
+  });
+  const save = (html: string): string | null => {
+    if (draft === null) return "Редактор закрыт.";
+    const error = commit(draft, html, true, true);
+    if (error === null) setDraft(null);
+    return error;
+  };
+  const cancelAi = () => {
+    activeAi.current?.abort();
+    activeAi.current = null;
+    setAiNotice(null);
+  };
+  const startAi = (request: AiRequest, token: string, autoRun: boolean) => {
+    if (draft?.kind !== "new" || activeAi.current || readOnly || !enabled)
+      return;
+    const target = draft;
+    const controller = new AbortController();
+    activeAi.current = controller;
+    setDraft(null);
+    setAiNotice({
+      boardId,
+      pending: true,
+      message: "ИИ генерирует виджет. Можно продолжать работу.",
+    });
+    const finish = (message: string) => {
+      if (activeAi.current !== controller) return;
+      activeAi.current = null;
+      setAiNotice({ boardId, pending: false, message });
+    };
+    void generateAiSource(request, token, controller.signal).then(
+      (html) => {
+        if (activeAi.current !== controller || controller.signal.aborted)
+          return;
+        if (
+          documentController.getDocument().id !== boardId ||
+          latestCommit.current === null
+        ) {
+          finish("Доска изменилась. Результат не размещён.");
+          return;
+        }
+        try {
+          const error = latestCommit.current(target, html, autoRun, false);
+          finish(
+            error ??
+              (autoRun
+                ? "AI-виджет размещён и запущен."
+                : "AI-виджет размещён. Выберите рамку для запуска."),
+          );
+        } catch {
+          finish("Не удалось разместить виджет.");
+        }
+      },
+      (error: unknown) =>
+        finish(
+          error instanceof Error ? error.message : "Генерация не удалась.",
+        ),
+    );
   };
   return (
     <>
+      {aiNotice !== null && aiNotice.boardId === boardId ? (
+        <div
+          className="html-widget-ai-notice"
+          onKeyDown={(event) => event.stopPropagation()}
+        >
+          <span role="status">{aiNotice.message}</span>
+          <button type="button" onClick={cancelAi}>
+            {aiNotice.pending ? "Отменить размещение" : "Закрыть"}
+          </button>
+        </div>
+      ) : null}
       {creationOpen && selectionActive && enabled && !readOnly ? (
         <PlacementSurface
           viewport={viewport}
@@ -607,7 +748,16 @@ export function HtmlWidgetWorkspace({
         </div>
       ) : null}
       {draft === null || readOnly || !enabled ? null : (
-        <Editor draft={draft} onCancel={() => setDraft(null)} onSave={save} />
+        <Editor
+          draft={draft}
+          onCancel={() => setDraft(null)}
+          onSave={save}
+          aiPending={aiNotice?.pending === true}
+          {...(import.meta.env.VITE_FEATURE_WIDGET_AI === "true" &&
+          draft.kind === "new"
+            ? { onGenerate: startAi }
+            : {})}
+        />
       )}
       {live.map(({ session, item }) => (
         <RunningFrame

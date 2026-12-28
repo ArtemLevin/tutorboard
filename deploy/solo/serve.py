@@ -3,11 +3,14 @@
 import argparse
 import json
 import mimetypes
+import secrets
 import shutil
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
+
+from widget_ai import GENERATE_PATH, MAX_BODY, STATUS_PATH, GatewayError, WidgetAI
 
 HOST = "127.0.0.1"
 PORT = 4178
@@ -28,7 +31,8 @@ RUNNER_CSP = (
 
 
 class SoloServer(ThreadingHTTPServer):
-    def __init__(self, dist: Path, port: int = PORT):
+    def __init__(self, dist: Path, port: int = PORT, ai=None):
+        self.ai = WidgetAI() if ai is None else ai
         self.dist = dist.resolve(strict=True)
         if json.loads((self.dist / "solo-release.json").read_text(encoding="utf-8")) != MARKER:
             raise ValueError("Expected an isolated Solo build; run npm run build:solo.")
@@ -40,7 +44,71 @@ class SoloServer(ThreadingHTTPServer):
 
 class SoloHandler(BaseHTTPRequestHandler):
     def do_GET(self):
+        if self.path == STATUS_PATH:
+            if self._ai_origin() and self.headers.get_all("X-TutorBoard-AI") == ["1"]:
+                self._json(200, self.server.ai.status())
+            else:
+                self._json(403, {"error": "Доступ запрещён."})
+            return
         self._serve(body=True)
+
+    def _ai_origin(self, post=False):
+        origin = f"http://{HOST}:{self.server.server_port}"
+        return (
+            self.headers.get_all("Host") == [f"{HOST}:{self.server.server_port}"]
+            and (self.headers.get_all("Origin") == [origin] if post else
+                 self.headers.get_all("Origin") in (None, [origin]))
+            and self.headers.get_all("Sec-Fetch-Site") in (None, ["same-origin"])
+        )
+
+    def _json(self, status, payload):
+        body = json.dumps(payload, ensure_ascii=True).encode("utf-8")
+        try:
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'")
+            self.send_header("X-Frame-Options", "DENY")
+            self.end_headers()
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError):
+            pass  # Browser cancelled; no response can be delivered.
+
+    def do_POST(self):
+        if self.path != GENERATE_PATH:
+            self.send_error(501)
+            return
+        tokens = self.headers.get_all("X-TutorBoard-AI") or []
+        if not self._ai_origin(post=True) or len(tokens) != 1 or not secrets.compare_digest(
+            tokens[0].encode("utf-8"), self.server.ai.token.encode("ascii")
+        ):
+            self._json(403, {"error": "Доступ запрещён."})
+            return
+        lengths = self.headers.get_all("Content-Length") or []
+        if (self.headers.get_all("Content-Type") != ["application/json"]
+                or self.headers.get_all("Transfer-Encoding") is not None
+                or len(lengths) != 1 or not lengths[0].isascii()
+                or not lengths[0].isdigit() or len(lengths[0]) > 10):
+            self._json(400, {"error": "Ожидается JSON с размером тела запроса."})
+            return
+        length = int(lengths[0])
+        if not 0 < length <= MAX_BODY:
+            self._json(413, {"error": "Запрос слишком большой или пустой."})
+            return
+        try:
+            self.connection.settimeout(15)
+            raw = self.rfile.read(length)
+            if len(raw) != length:
+                raise ValueError("Incomplete body")
+            payload = json.loads(raw)
+            result = self.server.ai.generate(payload)
+            self._json(200, result)
+        except GatewayError as error:
+            self._json(error.status, {"error": str(error)})
+        except (ValueError, UnicodeError, RecursionError, TimeoutError, ConnectionResetError):
+            self._json(400, {"error": "Некорректное тело запроса."})
 
     def do_HEAD(self):
         self._serve(body=False)

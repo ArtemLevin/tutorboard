@@ -6,6 +6,9 @@ import unittest
 from pathlib import Path
 
 from serve import BOARD_CSP, HOST, MARKER, RUNNER, RUNNER_CSP, SoloServer
+from widget_ai import GENERATE_PATH, MAX_BODY, STATUS_PATH, WidgetAI
+from test_widget_ai import ENV, HTML, task, ollama_result
+from unittest.mock import Mock
 
 
 class SoloServerTest(unittest.TestCase):
@@ -27,10 +30,10 @@ class SoloServerTest(unittest.TestCase):
         self.addCleanup(thread.join)
         self.addCleanup(self.server.shutdown)
 
-    def request(self, path, method="GET", headers=None):
+    def request(self, path, method="GET", headers=None, body=None):
         with_connection = http.client.HTTPConnection(HOST, self.server.server_port, timeout=5)
         try:
-            with_connection.request(method, path, headers=headers or {})
+            with_connection.request(method, path, body=body, headers=headers or {})
             response = with_connection.getresponse()
             return response.status, dict(response.getheaders()), response.read()
         finally:
@@ -66,6 +69,34 @@ class SoloServerTest(unittest.TestCase):
         (self.dist / "solo-release.json").write_text('{"profile":"shared"}')
         with self.assertRaises(ValueError):
             SoloServer(self.dist, 0)
+
+    def test_scoped_api_and_origin(self):
+        transport = Mock(return_value=ollama_result())
+        self.server.ai = WidgetAI(ENV, transport)
+        origin = f"http://127.0.0.1:{self.server.server_port}"
+        self.assertEqual(self.request(STATUS_PATH)[0], 403)
+        status, headers, body = self.request(STATUS_PATH, headers={"X-TutorBoard-AI": "1"})
+        self.assertEqual(status, 200)
+        self.assertEqual(headers["Cache-Control"], "no-store")
+        self.assertNotIn("Access-Control-Allow-Origin", headers)
+        self.assertNotIn(b"fake-secret", body)
+        token = json.loads(body)["token"]
+        good = {"Origin": origin, "X-TutorBoard-AI": token, "Content-Type": "application/json"}
+        data = json.dumps(task())
+        for headers in (
+            {**good, "Origin": "null"}, {**good, "Origin": "https://foreign.test"},
+            {**good, "Host": "foreign.test"}, {**good, "X-TutorBoard-AI": "wrong"},
+            {**good, "Sec-Fetch-Site": "cross-site"},
+        ):
+            self.assertEqual(self.request(GENERATE_PATH, "POST", headers, data)[0], 403)
+        self.assertEqual(self.request(GENERATE_PATH, "POST", {**good, "Content-Type": "text/plain"}, data)[0], 400)
+        self.assertEqual(self.request(GENERATE_PATH, "POST", {**good, "Content-Length": str(MAX_BODY + 1)}, "")[0], 413)
+        self.assertEqual(self.request(GENERATE_PATH, "POST", good, "{")[0], 400)
+        transport.assert_not_called()
+        status, headers, body = self.request(GENERATE_PATH, "POST", good, data)
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(body), {"source": HTML})
+        transport.assert_called_once()
 
 
 if __name__ == "__main__":

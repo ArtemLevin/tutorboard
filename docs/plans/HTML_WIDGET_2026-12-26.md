@@ -141,3 +141,35 @@ Only one standalone SVG root is auto-fitted. Static exports remain placeholders,
 and runtime state is still disposable. Targeted coverage includes import,
 format detection, validation, proportions, source round-trip, isolated script
 execution, post-SVG keyboard restoration and embedded-SVG HTML compatibility.
+
+### Solo AI generation — 28 December 2026
+
+Scope: Solo only, new HTML/SVG widgets. Reuse W, placement, persisted
+`widget.html`, command history, isolated runner and export semantics.
+The AI tab submits one text prompt and/or one PNG/JPEG/WebP (3 MiB), with
+an explicit Ollama or Yandex AI Studio provider and auto/HTML/SVG output.
+A loopback-only gateway exposes two narrowly scoped endpoints, checks exact
+Host/Origin, a per-server random request token and content type/size, and
+limits generation to a single in-flight provider call. No caller-supplied
+provider URL, redirects, automatic cloud fallback or browser credentials.
+Cloud traffic requires explicit per-request consent; `store: false` is
+requested, provider retention policies still apply. The model name and
+vision capability are operator-configured; status is configuration-only.
+
+After submit, close the modal and retain its placement in an owned pending
+request. The board remains interactive. On completion add a regular widget
+through the document controller without changing the current selection.
+Automatic execution is opt-in. Cancellation, unmount or a board identity/
+permission change discard late results; cancellation cannot guarantee an
+already submitted upstream request stops or avoids billing. Provider errors,
+truncation, invalid root and source length failures create no widget.
+Prompt and source image remain transient; generated source alone is stored.
+The runner's existing CSP and sandbox are unchanged. Generated code is
+untrusted and educational correctness requires human review.
+
+Release gates: gateway unit and loopback HTTP security/transport checks,
+full frontend quality gates, Chromium/Firefox Solo lifecycle tests and
+package integrity. Actual installed Ollama and Yandex credentials are
+operator-side acceptance tests. Future scope: iterate on existing widgets,
+request history, model discovery, streaming and multi-user auth/budgeting;
+no shared deployment or schema migration in this change.
