@@ -173,3 +173,19 @@ package integrity. Actual installed Ollama and Yandex credentials are
 operator-side acceptance tests. Future scope: iterate on existing widgets,
 request history, model discovery, streaming and multi-user auth/budgeting;
 no shared deployment or schema migration in this change.
+
+### Solo AI refinement
+
+Allow a current, visible and unlocked user widget to be revised directly
+from its running frame or selected inert placeholder. Default output format
+matches the persisted source; the operator may explicitly change it.
+Pass only the selected source (bounded by the existing UTF-16 limit),
+new request and optional image to the chosen provider. The source is
+untrusted data inside a structured revision message; cloud consent explicitly
+includes source transmission. No prompt history, board upload or schema change.
+Keep the previous execution session until a successful change. Compare the
+current source and eligibility before applying one normal replace command;
+preserve latest geometry and style without overriding a competing edit or
+recreating a removed object. Manual editing of the target is disabled while
+pending; cancellation, failure, stale response and identical source never
+write a replacement. Execution remains opt-in, Undo brings back inert source.

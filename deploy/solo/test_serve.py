@@ -97,6 +97,12 @@ class SoloServerTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(json.loads(body), {"source": HTML})
         transport.assert_called_once()
+        revision = json.dumps(task(contextSource=HTML))
+        status, _, body = self.request(GENERATE_PATH, "POST", good, revision)
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(body), {"source": HTML})
+        self.assertEqual(json.loads(transport.call_args.args[1]["messages"][-1]["content"])["existingMarkup"], HTML)
+        self.assertEqual(transport.call_count, 2)
 
 
 if __name__ == "__main__":

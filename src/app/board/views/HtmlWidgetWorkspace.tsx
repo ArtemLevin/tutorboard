@@ -129,7 +129,7 @@ function PlacementSurface({
 
 type Draft =
   | { readonly kind: "new"; readonly placement: Placement }
-  | { readonly kind: "edit"; readonly original: HtmlWidgetObject };
+  | { readonly kind: "edit" | "revise"; readonly original: HtmlWidgetObject };
 
 function Editor({
   draft,
@@ -148,9 +148,9 @@ function Editor({
   ) => void;
   readonly aiPending: boolean;
 }) {
-  const [aiMode, setAiMode] = useState(false);
+  const [aiMode, setAiMode] = useState(draft.kind === "revise");
   const [source, setSource] = useState(
-    draft.kind === "edit" ? draft.original.html : "",
+    draft.kind !== "new" ? draft.original.html : "",
   );
   const [error, setError] = useState<string | null>(null);
   const [reading, setReading] = useState(false);
@@ -181,7 +181,7 @@ function Editor({
       }}
       onKeyDown={(event) => event.stopPropagation()}
     >
-      {onGenerate ? (
+      {onGenerate && draft.kind !== "revise" ? (
         <div className="html-widget-ai-tabs">
           <button
             type="button"
@@ -204,6 +204,14 @@ function Editor({
           onGenerate={onGenerate}
           onCancel={onCancel}
           pending={aiPending}
+          {...(draft.kind === "revise"
+            ? {
+                revisionFormat:
+                  svgWidgetRootOffset(draft.original.html) === null
+                    ? "html"
+                    : "svg",
+              }
+            : {})}
         />
       ) : (
         <form
@@ -357,12 +365,16 @@ function RunningFrame({
   viewport,
   onClose,
   onFocusBoard,
+  onRevise,
+  aiPending,
 }: {
   readonly source: string;
   readonly item: BoardRenderItem;
   readonly viewport: ViewportState;
   readonly onClose: () => void;
   readonly onFocusBoard: () => void;
+  readonly onRevise?: () => void;
+  readonly aiPending: boolean;
 }) {
   const svgStart = useMemo(() => svgWidgetRootOffset(source), [source]);
   const sent = useRef(false);
@@ -433,6 +445,11 @@ function RunningFrame({
           >
             Клавиатура HTML
           </button>
+          {onRevise ? (
+            <button type="button" disabled={aiPending} onClick={onRevise}>
+              Доработать ИИ
+            </button>
+          ) : null}
           <button
             type="button"
             aria-label="Выйти из виджета"
@@ -473,6 +490,18 @@ interface RunningWidget {
   readonly session: string;
 }
 
+function editableWidget(
+  object: BoardRenderItem["object"] | undefined,
+): object is HtmlWidgetObject {
+  return (
+    object?.kind === "widget.html" &&
+    object.visible &&
+    !object.locked &&
+    object.groupId === null &&
+    object.source.kind === "user"
+  );
+}
+
 const noViewportSubscription = () => () => undefined;
 const noViewportSnapshot = () => null;
 
@@ -506,6 +535,7 @@ export function HtmlWidgetWorkspace({
     boardId: typeof boardId;
     pending: boolean;
     message: string;
+    targetId?: BoardObjectId;
   } | null>(null);
   const activeAi = useRef<AbortController | null>(null);
   const latestCommit = useRef<
@@ -586,8 +616,11 @@ export function HtmlWidgetWorkspace({
     draft !== null &&
     (readOnly ||
       !enabled ||
-      !selectionActive ||
-      (draft.kind === "edit" && widget !== draft.original))
+      (draft.kind !== "revise" && !selectionActive) ||
+      (draft.kind === "edit" && widget !== draft.original) ||
+      (draft.kind === "revise" &&
+        documentController.document.objects[draft.original.id] !==
+          draft.original))
   )
     setDraft(null);
   const commit = (
@@ -604,7 +637,7 @@ export function HtmlWidgetWorkspace({
     )
       return "Некорректный HTML/SVG-код или запись недоступна.";
     const object: HtmlWidgetObject =
-      target.kind === "edit"
+      target.kind !== "new"
         ? { ...target.original, html }
         : {
             id: boardObjectId(`object:${crypto.randomUUID()}`),
@@ -626,7 +659,7 @@ export function HtmlWidgetWorkspace({
           };
     const metadata = documentController.createCommandMetadata();
     const result = documentController.commitCommand(
-      target.kind === "edit"
+      target.kind !== "new"
         ? {
             ...metadata,
             kind: "core.objects.replace",
@@ -655,23 +688,50 @@ export function HtmlWidgetWorkspace({
     setAiNotice(null);
   };
   const startAi = (request: AiRequest, token: string, autoRun: boolean) => {
-    if (draft?.kind !== "new" || activeAi.current || readOnly || !enabled)
+    if (
+      draft === null ||
+      draft.kind === "edit" ||
+      activeAi.current ||
+      readOnly ||
+      !enabled
+    )
       return;
     const target = draft;
+    if (
+      target.kind === "revise" &&
+      documentController.getDocument().objects[target.original.id] !==
+        target.original
+    ) {
+      setDraft(null);
+      setAiNotice({
+        boardId,
+        pending: false,
+        message: "Виджет изменился. Откройте доработку повторно.",
+      });
+      return;
+    }
     const controller = new AbortController();
     activeAi.current = controller;
     setDraft(null);
     setAiNotice({
       boardId,
       pending: true,
-      message: "ИИ генерирует виджет. Можно продолжать работу.",
+      message:
+        target.kind === "revise"
+          ? "ИИ дорабатывает виджет. Можно продолжать работу."
+          : "ИИ генерирует виджет. Можно продолжать работу.",
+      ...(target.kind === "revise" ? { targetId: target.original.id } : {}),
     });
     const finish = (message: string) => {
       if (activeAi.current !== controller) return;
       activeAi.current = null;
       setAiNotice({ boardId, pending: false, message });
     };
-    void generateAiSource(request, token, controller.signal).then(
+    const task =
+      target.kind === "revise"
+        ? { ...request, contextSource: target.original.html }
+        : request;
+    void generateAiSource(task, token, controller.signal).then(
       (html) => {
         if (activeAi.current !== controller || controller.signal.aborted)
           return;
@@ -683,12 +743,36 @@ export function HtmlWidgetWorkspace({
           return;
         }
         try {
-          const error = latestCommit.current(target, html, autoRun, false);
+          let destination = target;
+          if (target.kind === "revise") {
+            const current =
+              documentController.getDocument().objects[target.original.id];
+            if (
+              !editableWidget(current) ||
+              current.html !== target.original.html
+            ) {
+              finish(
+                "Виджет удалён, защищён или его код изменён. Результат не применён.",
+              );
+              return;
+            }
+            if (html === current.html) {
+              finish("Модель вернула исходный код без изменений.");
+              return;
+            }
+            // Only replace the source. Keep newer placement, size and style.
+            destination = { kind: "revise", original: current };
+          }
+          const error = latestCommit.current(destination, html, autoRun, false);
           finish(
             error ??
-              (autoRun
-                ? "AI-виджет размещён и запущен."
-                : "AI-виджет размещён. Выберите рамку для запуска."),
+              (target.kind === "revise"
+                ? autoRun
+                  ? "AI-виджет обновлён и запущен."
+                  : "AI-виджет обновлён. Выберите рамку для запуска."
+                : autoRun
+                  ? "AI-виджет размещён и запущен."
+                  : "AI-виджет размещён. Выберите рамку для запуска."),
           );
         } catch {
           finish("Не удалось разместить виджет.");
@@ -700,6 +784,22 @@ export function HtmlWidgetWorkspace({
         ),
     );
   };
+  const aiEnabled =
+    import.meta.env.VITE_FEATURE_WIDGET_AI === "true" && enabled && !readOnly;
+  const aiBusy = aiNotice?.pending === true;
+  const openRevision = (object: HtmlWidgetObject) => {
+    if (
+      !aiEnabled ||
+      aiBusy ||
+      activeAi.current ||
+      draft !== null ||
+      creationOpen
+    )
+      return;
+    const current = documentController.getDocument().objects[object.id];
+    if (editableWidget(current))
+      setDraft({ kind: "revise", original: current });
+  };
   return (
     <>
       {aiNotice !== null && aiNotice.boardId === boardId ? (
@@ -709,7 +809,11 @@ export function HtmlWidgetWorkspace({
         >
           <span role="status">{aiNotice.message}</span>
           <button type="button" onClick={cancelAi}>
-            {aiNotice.pending ? "Отменить размещение" : "Закрыть"}
+            {aiNotice.pending
+              ? aiNotice.targetId
+                ? "Отменить доработку"
+                : "Отменить размещение"
+              : "Закрыть"}
           </button>
         </div>
       ) : null}
@@ -740,9 +844,21 @@ export function HtmlWidgetWorkspace({
           widget.groupId === null ? (
             <button
               type="button"
+              disabled={aiBusy && aiNotice?.targetId === widget.id}
               onClick={() => setDraft({ kind: "edit", original: widget })}
             >
               Редактировать HTML
+            </button>
+          ) : null}
+          {aiEnabled &&
+          editableWidget(widget) &&
+          !live.some(({ session }) => session.id === widget.id) ? (
+            <button
+              type="button"
+              disabled={aiBusy}
+              onClick={() => openRevision(widget)}
+            >
+              Доработать ИИ
             </button>
           ) : null}
         </div>
@@ -753,8 +869,7 @@ export function HtmlWidgetWorkspace({
           onCancel={() => setDraft(null)}
           onSave={save}
           aiPending={aiNotice?.pending === true}
-          {...(import.meta.env.VITE_FEATURE_WIDGET_AI === "true" &&
-          draft.kind === "new"
+          {...(aiEnabled && draft.kind !== "edit"
             ? { onGenerate: startAi }
             : {})}
         />
@@ -767,6 +882,14 @@ export function HtmlWidgetWorkspace({
           viewport={viewport}
           onFocusBoard={onFocusBoard}
           onClose={() => stop(session.id)}
+          aiPending={aiBusy || draft !== null || creationOpen}
+          {...(aiEnabled && editableWidget(item.object)
+            ? {
+                onRevise: () => {
+                  if (editableWidget(item.object)) openRevision(item.object);
+                },
+              }
+            : {})}
         />
       ))}
     </>

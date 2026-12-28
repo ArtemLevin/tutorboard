@@ -19,6 +19,7 @@ export type AiRequest = {
   readonly format: "auto" | "html" | "svg";
   readonly image: AiImage | null;
   readonly cloudConsent: boolean;
+  readonly contextSource?: string;
 };
 export const maximumAiImageBytes = 3 * 1024 * 1024;
 export const maximumAiPromptLength = 8000;

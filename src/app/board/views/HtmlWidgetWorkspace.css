@@ -104,7 +104,9 @@
   background: #263d33;
   color: white;
 }
-.html-widget-editor button:disabled {
+.html-widget-editor button:disabled,
+.html-widget-toolbar button:disabled,
+.html-widget-running-actions button:disabled {
   opacity: 0.5;
   cursor: default;
 }

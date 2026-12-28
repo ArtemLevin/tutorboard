@@ -12,6 +12,7 @@ export function AiWidgetForm({
   onGenerate,
   onCancel,
   pending,
+  revisionFormat,
 }: {
   readonly onGenerate: (
     request: AiRequest,
@@ -20,11 +21,14 @@ export function AiWidgetForm({
   ) => void;
   readonly onCancel: () => void;
   readonly pending: boolean;
+  readonly revisionFormat?: "html" | "svg";
 }) {
   const [status, setStatus] = useState<AiStatus | null>(null);
   const [statusError, setStatusError] = useState("");
   const [provider, setProvider] = useState<AiRequest["provider"]>("ollama");
-  const [format, setFormat] = useState<AiRequest["format"]>("auto");
+  const [format, setFormat] = useState<AiRequest["format"]>(
+    revisionFormat ?? "auto",
+  );
   const [prompt, setPrompt] = useState("");
   const [image, setImage] = useState<AiImage | null>(null);
   const [reading, setReading] = useState(false);
@@ -101,6 +105,15 @@ export function AiWidgetForm({
         }
       }}
     >
+      {revisionFormat ? (
+        <>
+          <h2>Доработка виджета с ИИ</h2>
+          <p>
+            Передаётся текущий исходный код выбранного виджета. Остальные
+            объекты доски не отправляются.
+          </p>
+        </>
+      ) : null}
       <div className="html-widget-ai-options">
         <label>
           Модель
@@ -141,7 +154,7 @@ export function AiWidgetForm({
               : "Модель не настроена. См. README.")}
       </p>
       <label>
-        Запрос
+        {revisionFormat ? "Что изменить?" : "Запрос"}
         <textarea
           autoFocus
           aria-label="Запрос для ИИ"
@@ -151,7 +164,11 @@ export function AiWidgetForm({
             setPrompt(event.target.value);
             setCloudConsent(false);
           }}
-          placeholder="Например, построй интерактивный график или реши задачу на фото"
+          placeholder={
+            revisionFormat
+              ? "Например, добавь сечение, подпиши вершины или объясни решение по шагам"
+              : "Например, построй интерактивный график или реши задачу на фото"
+          }
         />
       </label>
       <div
@@ -210,8 +227,9 @@ export function AiWidgetForm({
             checked={cloudConsent}
             onChange={(event) => setCloudConsent(event.target.checked)}
           />
-          Разрешаю отправить запрос и приложенное фото в Yandex AI Studio
-          (возможна тарификация).
+          Разрешаю отправить запрос
+          {revisionFormat ? ", текущий код виджета" : ""} и приложенное фото в
+          Yandex AI Studio (возможна тарификация).
         </label>
       )}
       <label className="html-widget-ai-check">
@@ -227,7 +245,7 @@ export function AiWidgetForm({
           Отмена
         </button>
         <button type="submit" disabled={!ready}>
-          Сгенерировать на доске
+          {revisionFormat ? "Доработать на доске" : "Сгенерировать на доске"}
         </button>
       </div>
     </form>
