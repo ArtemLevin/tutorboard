@@ -223,18 +223,12 @@ test("real Solo gateway status is accessible from the board origin", async ({
     const status = await fetch("/api/solo/widget-ai/status", {
       headers: { "X-TutorBoard-AI": "1" },
     });
-    const data = await status.json();
-    return {
-      status: status.status,
-      providerIds: data.providers.map(
-        (provider: { id: string }) => provider.id,
-      ),
-      hasToken: typeof data.token === "string",
-    };
+    const data: unknown = await status.json();
+    return { status: status.status, data };
   });
-  expect(response).toEqual({
-    status: 200,
-    providerIds: ["ollama", "yandex"],
-    hasToken: true,
+  expect(response.status).toBe(200);
+  expect(response.data).toMatchObject({
+    token: expect.any(String),
+    providers: [{ id: "ollama" }, { id: "yandex" }],
   });
 });
