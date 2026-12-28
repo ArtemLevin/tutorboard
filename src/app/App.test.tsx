@@ -613,8 +613,8 @@ describe("App", () => {
   });
 
   it("exports the latest committed board as PDF with the physical Shift+S chord", () => {
-    const onExportPdfSnapshot = vi.fn();
-    const onDocumentChange = vi.fn();
+    const onExportPdfSnapshot = vi.fn<(document: BoardDocument) => void>();
+    const onDocumentChange = vi.fn<(document: BoardDocument) => void>();
     render(
       <App
         onDocumentChange={onDocumentChange}
@@ -628,7 +628,7 @@ describe("App", () => {
     expect(fireEvent.keyDown(window, chord)).toBe(false);
     expect(onExportPdfSnapshot).toHaveBeenCalledTimes(1);
     const latestDocument = onDocumentChange.mock.calls.at(-1)?.[0];
-    expect(latestDocument.order).toHaveLength(1);
+    expect(latestDocument?.order).toHaveLength(1);
     expect(onExportPdfSnapshot).toHaveBeenCalledWith(latestDocument);
     fireEvent.keyDown(window, { ...chord, repeat: true });
     fireEvent.keyDown(window, { ...chord, isComposing: true });
