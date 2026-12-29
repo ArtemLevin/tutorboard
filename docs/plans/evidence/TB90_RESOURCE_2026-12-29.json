@@ -1,0 +1,45 @@
+{
+  "report": {
+    "sourceSha": "52bc18c319c33f28b0e1e5d9153bc469743bfa20",
+    "browser": "158.0.8127.0",
+    "fixtureObjects": 102,
+    "results": [
+      {
+        "frames": 0,
+        "committedMs": 375.4264980000007,
+        "penP95Ms": 18.7,
+        "sampledPenFrames": 10,
+        "heapBytes": 21700000
+      },
+      {
+        "frames": 1,
+        "committedMs": 426.7406970000011,
+        "penP95Ms": 22.3,
+        "sampledPenFrames": 20,
+        "heapBytes": 21700000
+      },
+      {
+        "frames": 3,
+        "committedMs": 921.4043550000024,
+        "penP95Ms": 29.1,
+        "sampledPenFrames": 30,
+        "heapBytes": 21700000
+      }
+    ],
+    "afterClose": {
+      "committedMs": 308.237508000002,
+      "penP95Ms": 33.2,
+      "sampledPenFrames": 40,
+      "heapBytes": 21700000
+    },
+    "afterReloadHeapBytes": 21700000,
+    "remainingFrames": 0,
+    "restoredObjects": 109
+  },
+  "notes": [
+    "Pen p95 is the observed cumulative current-stage metric (10, 20, 30 and 40 samples); not an independent per-configuration p95.",
+    "Chromium JS heap is coarse and excludes GPU and native memory; no leak conclusion.",
+    "Initial test with horizontal spacing 300 px timed out when another running widget toolbar intercepted the close button. Resource baseline repeated with non-overlapping toolbars.",
+    "Existing semantic catalog 3D editor WebGL test passed (10.3 seconds). Repeated 3D resource profiling and GPU memory remain unmeasured."
+  ]
+}

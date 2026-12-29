@@ -1,0 +1,877 @@
+{
+  "status": "partial: 1 complete matrix; second stopped after 3000 case; third not run",
+  "environment": "local alternate Chromium 158, Linux, software ANGLE/SwiftShader; DPR 2, trace enabled; not representative of hardware release",
+  "records": [
+    {
+      "repeat": 1,
+      "schemaVersion": 1,
+      "baselineSha": "52bc18c319c33f28b0e1e5d9153bc469743bfa20",
+      "experiment": "C3.9-STATIC",
+      "traceEnabled": true,
+      "scenario": {
+        "name": "static-3000-10-images",
+        "strokes": 3000,
+        "visibleStrokes": 2400,
+        "gifs": 0,
+        "dpr": 2,
+        "zOrder": "trailing",
+        "cold": true,
+        "quick": false,
+        "staticHeavy": true,
+        "expectedLayers": 1,
+        "expectedAnimatedLayers": 0
+      },
+      "browser": "158.0.8127.0",
+      "platform": "linux",
+      "arch": "x64",
+      "node": "v24.24.0",
+      "importDurationMs": 10203.139043000001,
+      "loadMode": "indexeddb-revision-restore",
+      "content": {
+        "objects": 3010,
+        "visibleStrokesRequested": 2400,
+        "realGifFrames": 0,
+        "pngCount": 4,
+        "jpegCount": 6,
+        "pngWidthPx": 1536,
+        "pngHeightPx": 1536
+      },
+      "before": {
+        "layers": 1,
+        "animatedLayers": 0,
+        "prepared": false
+      },
+      "after": {
+        "layers": 1,
+        "animatedLayers": 0,
+        "prepared": false
+      },
+      "wheelPauseStillActiveAfterInputs": false,
+      "inputTimesMs": [
+        2923.5999999999767, 3164.899999999907, 3698.899999999907, 4072,
+        4390.199999999953, 4761.099999999977, 5072.29999999993, 5419,
+        5747.899999999907, 6095.899999999907, 6385.899999999907,
+        6996.099999999977, 7388.199999999953, 7881.399999999907,
+        8311.099999999977, 8728.5, 9033.79999999993, 9419.599999999977
+      ],
+      "commitObservedAtMs": 9844,
+      "phases": {
+        "active": {
+          "count": 93,
+          "p50Ms": 66.69999999999982,
+          "p95Ms": 166.70000000000073,
+          "p99Ms": 283.4000000000001,
+          "maxMs": 283.4000000000001,
+          "over25": 54,
+          "over50": 49,
+          "over100": 22
+        },
+        "commit": {
+          "count": 6,
+          "p50Ms": 16.700000000000728,
+          "p95Ms": 183.39999999999964,
+          "p99Ms": 183.39999999999964,
+          "maxMs": 183.39999999999964,
+          "over25": 3,
+          "over50": 3,
+          "over100": 2
+        },
+        "settling": {
+          "count": 22,
+          "p50Ms": 16.69999999999891,
+          "p95Ms": 66.69999999999891,
+          "p99Ms": 166.70000000000073,
+          "maxMs": 166.70000000000073,
+          "over25": 3,
+          "over50": 2,
+          "over100": 1
+        }
+      },
+      "c39Attribution": {
+        "traceAlignment": "aligned",
+        "clockDriftMs": 0.36200000008102506,
+        "chromiumEventsDropped": 0,
+        "viewportCommitPhases": {
+          "viewport-reducer-total": {
+            "count": 18,
+            "p50Ms": 0.2000000000698492,
+            "p95Ms": 2.699999999953434,
+            "maxMs": 2.699999999953434
+          },
+          "viewport-visibility-index": {
+            "count": 19,
+            "p50Ms": 3.400000000023283,
+            "p95Ms": 64.59999999997672,
+            "maxMs": 64.59999999997672
+          },
+          "viewport-visible-select": {
+            "count": 38,
+            "p50Ms": 0.19999999995343387,
+            "p95Ms": 2.5,
+            "maxMs": 3.200000000069849
+          },
+          "viewport-item-batches": {
+            "count": 20,
+            "p50Ms": 0,
+            "p95Ms": 0.09999999997671694,
+            "maxMs": 0.09999999997671694
+          },
+          "viewport-paint-runs": {
+            "count": 20,
+            "p50Ms": 0.19999999995343387,
+            "p95Ms": 1,
+            "maxMs": 1.3000000000465661
+          },
+          "viewport-scene-runs": {
+            "count": 20,
+            "p50Ms": 0.09999999997671694,
+            "p95Ms": 0.7999999999301508,
+            "maxMs": 15.599999999976717
+          },
+          "viewport-transformer-sync": {
+            "count": 0,
+            "p50Ms": null,
+            "p95Ms": null,
+            "maxMs": null
+          },
+          "viewport-validate-current": {
+            "count": 18,
+            "p50Ms": 0,
+            "p95Ms": 0,
+            "maxMs": 0
+          },
+          "viewport-validate-command": {
+            "count": 18,
+            "p50Ms": 0,
+            "p95Ms": 0.09999999997671694,
+            "maxMs": 0.09999999997671694
+          },
+          "viewport-apply": {
+            "count": 18,
+            "p50Ms": 0.2000000000698492,
+            "p95Ms": 0.9000000000232831,
+            "maxMs": 0.9000000000232831
+          },
+          "viewport-controller-schedule": {
+            "count": 18,
+            "p50Ms": 0,
+            "p95Ms": 0.09999999997671694,
+            "maxMs": 0.09999999997671694
+          },
+          "viewport-controller-callbacks": {
+            "count": 18,
+            "p50Ms": 0,
+            "p95Ms": 0.09999999997671694,
+            "maxMs": 0.09999999997671694
+          },
+          "viewport-history": {
+            "count": 18,
+            "p50Ms": 0,
+            "p95Ms": 0.09999999997671694,
+            "maxMs": 0.09999999997671694
+          }
+        },
+        "jsEventCount": 832,
+        "chromiumEventCount": 10185,
+        "browserGpuInstrumentation": "aligned"
+      }
+    },
+    {
+      "repeat": 1,
+      "schemaVersion": 1,
+      "baselineSha": "52bc18c319c33f28b0e1e5d9153bc469743bfa20",
+      "experiment": "C3.9-STATIC",
+      "traceEnabled": true,
+      "scenario": {
+        "name": "static-5000-10-images",
+        "strokes": 5000,
+        "visibleStrokes": 4000,
+        "gifs": 0,
+        "dpr": 2,
+        "zOrder": "trailing",
+        "cold": true,
+        "quick": false,
+        "staticHeavy": true,
+        "expectedLayers": 1,
+        "expectedAnimatedLayers": 0
+      },
+      "browser": "158.0.8127.0",
+      "platform": "linux",
+      "arch": "x64",
+      "node": "v24.24.0",
+      "importDurationMs": 14744.389844999998,
+      "loadMode": "indexeddb-revision-restore",
+      "content": {
+        "objects": 5010,
+        "visibleStrokesRequested": 4000,
+        "realGifFrames": 0,
+        "pngCount": 4,
+        "jpegCount": 6,
+        "pngWidthPx": 1536,
+        "pngHeightPx": 1536
+      },
+      "before": {
+        "layers": 1,
+        "animatedLayers": 0,
+        "prepared": false
+      },
+      "after": {
+        "layers": 1,
+        "animatedLayers": 0,
+        "prepared": false
+      },
+      "wheelPauseStillActiveAfterInputs": false,
+      "inputTimesMs": [
+        4817.29999999993, 5304.099999999977, 5741, 6097.099999999977,
+        6544.199999999953, 6932.29999999993, 7333.79999999993,
+        7773.699999999953, 8242.399999999907, 8841.399999999907,
+        18258.59999999986, 19249.5, 20739.5, 21533, 22099.699999999953,
+        22915.09999999986, 29948.09999999986, 30288.800000000047
+      ],
+      "commitObservedAtMs": 30824.800000000047,
+      "phases": {
+        "active": {
+          "count": 103,
+          "p50Ms": 83.30000000000018,
+          "p95Ms": 316.7000000000007,
+          "p99Ms": 6616.4000000000015,
+          "maxMs": 9099.7,
+          "over25": 60,
+          "over50": 58,
+          "over100": 39
+        },
+        "commit": {
+          "count": 7,
+          "p50Ms": 83.30000000000291,
+          "p95Ms": 166.6999999999971,
+          "p99Ms": 166.6999999999971,
+          "maxMs": 166.6999999999971,
+          "over25": 4,
+          "over50": 4,
+          "over100": 2
+        },
+        "settling": {
+          "count": 24,
+          "p50Ms": 16.700000000000728,
+          "p95Ms": 100,
+          "p99Ms": 100,
+          "maxMs": 100,
+          "over25": 4,
+          "over50": 3,
+          "over100": 0
+        }
+      },
+      "c39Attribution": {
+        "traceAlignment": "aligned",
+        "clockDriftMs": 0.08399999991524965,
+        "chromiumEventsDropped": 0,
+        "viewportCommitPhases": {
+          "viewport-reducer-total": {
+            "count": 18,
+            "p50Ms": 0.40000000002328306,
+            "p95Ms": 7.400000000023283,
+            "maxMs": 7.400000000023283
+          },
+          "viewport-visibility-index": {
+            "count": 19,
+            "p50Ms": 7.5,
+            "p95Ms": 24.800000000046566,
+            "maxMs": 24.800000000046566
+          },
+          "viewport-visible-select": {
+            "count": 39,
+            "p50Ms": 0.2999999999301508,
+            "p95Ms": 3.199999999953434,
+            "maxMs": 3.300000000046566
+          },
+          "viewport-item-batches": {
+            "count": 20,
+            "p50Ms": 0,
+            "p95Ms": 0,
+            "maxMs": 0.09999999997671694
+          },
+          "viewport-paint-runs": {
+            "count": 20,
+            "p50Ms": 0.2999999999301508,
+            "p95Ms": 1.3999999999068677,
+            "maxMs": 1.400000000023283
+          },
+          "viewport-scene-runs": {
+            "count": 20,
+            "p50Ms": 0.10000000009313226,
+            "p95Ms": 0.30000000004656613,
+            "maxMs": 3.5
+          },
+          "viewport-transformer-sync": {
+            "count": 0,
+            "p50Ms": null,
+            "p95Ms": null,
+            "maxMs": null
+          },
+          "viewport-validate-current": {
+            "count": 18,
+            "p50Ms": 0,
+            "p95Ms": 0.09999999997671694,
+            "maxMs": 0.09999999997671694
+          },
+          "viewport-validate-command": {
+            "count": 18,
+            "p50Ms": 0,
+            "p95Ms": 0.10000000009313226,
+            "maxMs": 0.10000000009313226
+          },
+          "viewport-apply": {
+            "count": 18,
+            "p50Ms": 0.2999999999301508,
+            "p95Ms": 6.599999999976717,
+            "maxMs": 6.599999999976717
+          },
+          "viewport-controller-schedule": {
+            "count": 18,
+            "p50Ms": 0,
+            "p95Ms": 0.2999999999301508,
+            "maxMs": 0.2999999999301508
+          },
+          "viewport-controller-callbacks": {
+            "count": 18,
+            "p50Ms": 0,
+            "p95Ms": 0,
+            "maxMs": 0
+          },
+          "viewport-history": {
+            "count": 18,
+            "p50Ms": 0,
+            "p95Ms": 0.09999999997671694,
+            "maxMs": 0.09999999997671694
+          }
+        },
+        "jsEventCount": 861,
+        "chromiumEventCount": 15505,
+        "browserGpuInstrumentation": "aligned"
+      }
+    },
+    {
+      "repeat": 1,
+      "schemaVersion": 1,
+      "baselineSha": "52bc18c319c33f28b0e1e5d9153bc469743bfa20",
+      "experiment": "C3.9-STATIC",
+      "traceEnabled": true,
+      "scenario": {
+        "name": "static-10000-10-images",
+        "strokes": 10000,
+        "visibleStrokes": 8000,
+        "gifs": 0,
+        "dpr": 2,
+        "zOrder": "trailing",
+        "cold": true,
+        "quick": false,
+        "staticHeavy": true,
+        "expectedLayers": 1,
+        "expectedAnimatedLayers": 0
+      },
+      "browser": "158.0.8127.0",
+      "platform": "linux",
+      "arch": "x64",
+      "node": "v24.24.0",
+      "importDurationMs": 30040.499045000004,
+      "loadMode": "indexeddb-revision-restore",
+      "content": {
+        "objects": 10010,
+        "visibleStrokesRequested": 8000,
+        "realGifFrames": 0,
+        "pngCount": 4,
+        "jpegCount": 6,
+        "pngWidthPx": 1536,
+        "pngHeightPx": 1536
+      },
+      "before": {
+        "layers": 1,
+        "animatedLayers": 0,
+        "prepared": false
+      },
+      "after": {
+        "layers": 1,
+        "animatedLayers": 0,
+        "prepared": false
+      },
+      "wheelPauseStillActiveAfterInputs": false,
+      "inputTimesMs": [
+        13408.699999999953, 14438.800000000047, 16654.399999999907,
+        19260.399999999907, 41260.30000000005, 42842, 44714.80000000005,
+        45655.89999999991, 46781.59999999986, 63454.09999999986,
+        64127.09999999986, 74670.59999999986, 76292.09999999986,
+        78906.8999999999, 89191.09999999986, 90353.30000000005,
+        97552.80000000005, 98459.80000000005
+      ],
+      "commitObservedAtMs": 115381.30000000005,
+      "phases": {
+        "active": {
+          "count": 94,
+          "p50Ms": 233.29999999999563,
+          "p95Ms": 6733.100000000006,
+          "p99Ms": 20399.2,
+          "maxMs": 20399.2,
+          "over25": 59,
+          "over50": 58,
+          "over100": 57
+        },
+        "commit": {
+          "count": 9,
+          "p50Ms": 16.70000000001164,
+          "p95Ms": 16249.400000000009,
+          "p99Ms": 16249.400000000009,
+          "maxMs": 16249.400000000009,
+          "over25": 4,
+          "over50": 3,
+          "over100": 3
+        },
+        "settling": {
+          "count": 25,
+          "p50Ms": 16.69999999999709,
+          "p95Ms": 16.80000000000291,
+          "p99Ms": 16.80000000000291,
+          "maxMs": 16.80000000000291,
+          "over25": 0,
+          "over50": 0,
+          "over100": 0
+        }
+      },
+      "c39Attribution": {
+        "traceAlignment": "aligned",
+        "clockDriftMs": 1.8360000001266599,
+        "chromiumEventsDropped": 65054,
+        "viewportCommitPhases": {
+          "viewport-reducer-total": {
+            "count": 18,
+            "p50Ms": 0.39999999990686774,
+            "p95Ms": 2.800000000046566,
+            "maxMs": 2.800000000046566
+          },
+          "viewport-visibility-index": {
+            "count": 19,
+            "p50Ms": 27.799999999813735,
+            "p95Ms": 199,
+            "maxMs": 199
+          },
+          "viewport-visible-select": {
+            "count": 38,
+            "p50Ms": 0.5,
+            "p95Ms": 6.699999999953434,
+            "maxMs": 13.900000000139698
+          },
+          "viewport-item-batches": {
+            "count": 20,
+            "p50Ms": 0,
+            "p95Ms": 0.19999999995343387,
+            "maxMs": 0.19999999995343387
+          },
+          "viewport-paint-runs": {
+            "count": 20,
+            "p50Ms": 1.4000000001396984,
+            "p95Ms": 8.199999999953434,
+            "maxMs": 8.5
+          },
+          "viewport-scene-runs": {
+            "count": 20,
+            "p50Ms": 0.8000000000465661,
+            "p95Ms": 4.699999999953434,
+            "maxMs": 6.600000000093132
+          },
+          "viewport-transformer-sync": {
+            "count": 0,
+            "p50Ms": null,
+            "p95Ms": null,
+            "maxMs": null
+          },
+          "viewport-validate-current": {
+            "count": 18,
+            "p50Ms": 0,
+            "p95Ms": 0.10000000009313226,
+            "maxMs": 0.10000000009313226
+          },
+          "viewport-validate-command": {
+            "count": 18,
+            "p50Ms": 0,
+            "p95Ms": 0.30000000004656613,
+            "maxMs": 0.30000000004656613
+          },
+          "viewport-apply": {
+            "count": 18,
+            "p50Ms": 0.30000000004656613,
+            "p95Ms": 2.800000000046566,
+            "maxMs": 2.800000000046566
+          },
+          "viewport-controller-schedule": {
+            "count": 18,
+            "p50Ms": 0,
+            "p95Ms": 0.20000000018626451,
+            "maxMs": 0.20000000018626451
+          },
+          "viewport-controller-callbacks": {
+            "count": 18,
+            "p50Ms": 0,
+            "p95Ms": 0,
+            "maxMs": 0
+          },
+          "viewport-history": {
+            "count": 18,
+            "p50Ms": 0,
+            "p95Ms": 1.5,
+            "maxMs": 1.5
+          }
+        },
+        "jsEventCount": 831,
+        "chromiumEventCount": 20000,
+        "browserGpuInstrumentation": "aligned"
+      }
+    },
+    {
+      "repeat": 1,
+      "schemaVersion": 1,
+      "baselineSha": "52bc18c319c33f28b0e1e5d9153bc469743bfa20",
+      "experiment": "C3.9-STATIC",
+      "traceEnabled": true,
+      "scenario": {
+        "name": "static-10000-offscreen",
+        "strokes": 10000,
+        "visibleStrokes": 1000,
+        "gifs": 0,
+        "dpr": 2,
+        "zOrder": "trailing",
+        "cold": true,
+        "quick": false,
+        "staticHeavy": true,
+        "expectedLayers": 1,
+        "expectedAnimatedLayers": 0
+      },
+      "browser": "158.0.8127.0",
+      "platform": "linux",
+      "arch": "x64",
+      "node": "v24.24.0",
+      "importDurationMs": 30868.933300999983,
+      "loadMode": "indexeddb-revision-restore",
+      "content": {
+        "objects": 10010,
+        "visibleStrokesRequested": 1000,
+        "realGifFrames": 0,
+        "pngCount": 4,
+        "jpegCount": 6,
+        "pngWidthPx": 1536,
+        "pngHeightPx": 1536
+      },
+      "before": {
+        "layers": 1,
+        "animatedLayers": 0,
+        "prepared": false
+      },
+      "after": {
+        "layers": 1,
+        "animatedLayers": 0,
+        "prepared": false
+      },
+      "wheelPauseStillActiveAfterInputs": false,
+      "inputTimesMs": [
+        2992.0999999998603, 3075.399999999907, 3158.6999999999534,
+        3258.6999999999534, 3358.5999999998603, 3442, 3525.8000000000466,
+        3609.399999999907, 3691.899999999907, 3792.0999999998603,
+        3876.5999999998603, 3975.899999999907, 4059.5, 4125.899999999907, 4209,
+        4849.300000000047, 6643.300000000047, 7894.300000000047
+      ],
+      "commitObservedAtMs": 9309.699999999953,
+      "phases": {
+        "active": {
+          "count": 73,
+          "p50Ms": 16.699999999999818,
+          "p95Ms": 550,
+          "p99Ms": 716.6999999999998,
+          "maxMs": 716.6999999999998,
+          "over25": 27,
+          "over50": 9,
+          "over100": 7
+        },
+        "commit": {
+          "count": 8,
+          "p50Ms": 33.30000000000109,
+          "p95Ms": 999.9999999999991,
+          "p99Ms": 999.9999999999991,
+          "maxMs": 999.9999999999991,
+          "over25": 5,
+          "over50": 4,
+          "over100": 2
+        },
+        "settling": {
+          "count": 20,
+          "p50Ms": 16.69999999999891,
+          "p95Ms": 133.3000000000011,
+          "p99Ms": 166.60000000000036,
+          "maxMs": 166.60000000000036,
+          "over25": 3,
+          "over50": 2,
+          "over100": 2
+        }
+      },
+      "c39Attribution": {
+        "traceAlignment": "aligned",
+        "clockDriftMs": 0.10699999984353781,
+        "chromiumEventsDropped": 0,
+        "viewportCommitPhases": {
+          "viewport-reducer-total": {
+            "count": 4,
+            "p50Ms": 0.2999999998137355,
+            "p95Ms": 3.699999999953434,
+            "maxMs": 3.699999999953434
+          },
+          "viewport-visibility-index": {
+            "count": 5,
+            "p50Ms": 47.89999999990687,
+            "p95Ms": 207.9000000001397,
+            "maxMs": 207.9000000001397
+          },
+          "viewport-visible-select": {
+            "count": 25,
+            "p50Ms": 0.30000000004656613,
+            "p95Ms": 1.2000000001862645,
+            "maxMs": 4.100000000093132
+          },
+          "viewport-item-batches": {
+            "count": 6,
+            "p50Ms": 0,
+            "p95Ms": 0.19999999995343387,
+            "maxMs": 0.19999999995343387
+          },
+          "viewport-paint-runs": {
+            "count": 6,
+            "p50Ms": 0.19999999995343387,
+            "p95Ms": 1.3999999999068677,
+            "maxMs": 1.3999999999068677
+          },
+          "viewport-scene-runs": {
+            "count": 6,
+            "p50Ms": 0.30000000004656613,
+            "p95Ms": 1.7999999998137355,
+            "maxMs": 1.7999999998137355
+          },
+          "viewport-transformer-sync": {
+            "count": 0,
+            "p50Ms": null,
+            "p95Ms": null,
+            "maxMs": null
+          },
+          "viewport-validate-current": {
+            "count": 4,
+            "p50Ms": 0,
+            "p95Ms": 0,
+            "maxMs": 0
+          },
+          "viewport-validate-command": {
+            "count": 4,
+            "p50Ms": 0,
+            "p95Ms": 0.09999999986030161,
+            "maxMs": 0.09999999986030161
+          },
+          "viewport-apply": {
+            "count": 4,
+            "p50Ms": 0.19999999995343387,
+            "p95Ms": 3.5,
+            "maxMs": 3.5
+          },
+          "viewport-controller-schedule": {
+            "count": 4,
+            "p50Ms": 0,
+            "p95Ms": 0.30000000004656613,
+            "maxMs": 0.30000000004656613
+          },
+          "viewport-controller-callbacks": {
+            "count": 4,
+            "p50Ms": 0,
+            "p95Ms": 0,
+            "maxMs": 0
+          },
+          "viewport-history": {
+            "count": 4,
+            "p50Ms": 0,
+            "p95Ms": 0.09999999986030161,
+            "maxMs": 0.09999999986030161
+          }
+        },
+        "jsEventCount": 470,
+        "chromiumEventCount": 7932,
+        "browserGpuInstrumentation": "aligned"
+      }
+    },
+    {
+      "repeat": 2,
+      "schemaVersion": 1,
+      "baselineSha": "52bc18c319c33f28b0e1e5d9153bc469743bfa20",
+      "experiment": "C3.9-STATIC",
+      "traceEnabled": true,
+      "scenario": {
+        "name": "static-3000-10-images",
+        "strokes": 3000,
+        "visibleStrokes": 2400,
+        "gifs": 0,
+        "dpr": 2,
+        "zOrder": "trailing",
+        "cold": true,
+        "quick": false,
+        "staticHeavy": true,
+        "expectedLayers": 1,
+        "expectedAnimatedLayers": 0
+      },
+      "browser": "158.0.8127.0",
+      "platform": "linux",
+      "arch": "x64",
+      "node": "v24.24.0",
+      "importDurationMs": 15370.654283,
+      "loadMode": "indexeddb-revision-restore",
+      "content": {
+        "objects": 3010,
+        "visibleStrokesRequested": 2400,
+        "realGifFrames": 0,
+        "pngCount": 4,
+        "jpegCount": 6,
+        "pngWidthPx": 1536,
+        "pngHeightPx": 1536
+      },
+      "before": {
+        "layers": 1,
+        "animatedLayers": 0,
+        "prepared": false
+      },
+      "after": {
+        "layers": 1,
+        "animatedLayers": 0,
+        "prepared": false
+      },
+      "wheelPauseStillActiveAfterInputs": false,
+      "inputTimesMs": [
+        7094.699999999953, 7721.800000000047, 8258.100000000093,
+        9140.100000000093, 9542, 10014, 10621.399999999907, 11096.199999999953,
+        11632.199999999953, 11998.300000000047, 12650.300000000047,
+        13295.699999999953, 14128.600000000093, 14586, 15152.100000000093,
+        15645, 16234.300000000047, 16562.899999999907
+      ],
+      "commitObservedAtMs": 17074.899999999907,
+      "phases": {
+        "active": {
+          "count": 95,
+          "p50Ms": 83.30000000000018,
+          "p95Ms": 283.3000000000011,
+          "p99Ms": 516.7000000000007,
+          "maxMs": 516.7000000000007,
+          "over25": 63,
+          "over50": 59,
+          "over100": 39
+        },
+        "commit": {
+          "count": 6,
+          "p50Ms": 33.400000000001455,
+          "p95Ms": 83.29999999999927,
+          "p99Ms": 83.29999999999927,
+          "maxMs": 83.29999999999927,
+          "over25": 4,
+          "over50": 3,
+          "over100": 0
+        },
+        "settling": {
+          "count": 20,
+          "p50Ms": 16.700000000000728,
+          "p95Ms": 50.099999999998545,
+          "p99Ms": 2649.9000000000015,
+          "maxMs": 2649.9000000000015,
+          "over25": 3,
+          "over50": 2,
+          "over100": 1
+        }
+      },
+      "c39Attribution": {
+        "traceAlignment": "aligned",
+        "clockDriftMs": 0.7519999998621643,
+        "chromiumEventsDropped": 0,
+        "viewportCommitPhases": {
+          "viewport-reducer-total": {
+            "count": 18,
+            "p50Ms": 0.30000000004656613,
+            "p95Ms": 3.300000000046566,
+            "maxMs": 3.300000000046566
+          },
+          "viewport-visibility-index": {
+            "count": 19,
+            "p50Ms": 5.300000000046566,
+            "p95Ms": 62.199999999953434,
+            "maxMs": 62.199999999953434
+          },
+          "viewport-visible-select": {
+            "count": 39,
+            "p50Ms": 0.10000000009313226,
+            "p95Ms": 3.300000000046566,
+            "maxMs": 6.900000000139698
+          },
+          "viewport-item-batches": {
+            "count": 20,
+            "p50Ms": 0,
+            "p95Ms": 0,
+            "maxMs": 0.30000000004656613
+          },
+          "viewport-paint-runs": {
+            "count": 20,
+            "p50Ms": 0.19999999995343387,
+            "p95Ms": 2.0999999998603016,
+            "maxMs": 6.5
+          },
+          "viewport-scene-runs": {
+            "count": 20,
+            "p50Ms": 0.10000000009313226,
+            "p95Ms": 0.8000000000465661,
+            "maxMs": 1.6999999999534339
+          },
+          "viewport-transformer-sync": {
+            "count": 0,
+            "p50Ms": null,
+            "p95Ms": null,
+            "maxMs": null
+          },
+          "viewport-validate-current": {
+            "count": 18,
+            "p50Ms": 0,
+            "p95Ms": 0.10000000009313226,
+            "maxMs": 0.10000000009313226
+          },
+          "viewport-validate-command": {
+            "count": 18,
+            "p50Ms": 0,
+            "p95Ms": 0.19999999995343387,
+            "maxMs": 0.19999999995343387
+          },
+          "viewport-apply": {
+            "count": 18,
+            "p50Ms": 0.19999999995343387,
+            "p95Ms": 2.5999999998603016,
+            "maxMs": 2.5999999998603016
+          },
+          "viewport-controller-schedule": {
+            "count": 18,
+            "p50Ms": 0,
+            "p95Ms": 0.10000000009313226,
+            "maxMs": 0.10000000009313226
+          },
+          "viewport-controller-callbacks": {
+            "count": 18,
+            "p50Ms": 0,
+            "p95Ms": 0,
+            "maxMs": 0
+          },
+          "viewport-history": {
+            "count": 18,
+            "p50Ms": 0,
+            "p95Ms": 0.10000000009313226,
+            "maxMs": 0.10000000009313226
+          }
+        },
+        "jsEventCount": 862,
+        "chromiumEventCount": 11443,
+        "browserGpuInstrumentation": "aligned"
+      }
+    }
+  ]
+}

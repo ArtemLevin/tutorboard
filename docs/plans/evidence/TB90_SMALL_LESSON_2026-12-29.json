@@ -1,0 +1,305 @@
+{
+  "source": "local Playwright baseline, 4 successful observations; one additional run timed out during PDF at 10 s",
+  "runs": [
+    {
+      "run": 1,
+      "log": "small-lesson-v3.log",
+      "report": {
+        "sourceSha": "52bc18c319c33f28b0e1e5d9153bc469743bfa20",
+        "fixtureSha256": "500dbf603a77352497b79b3123f8b9a694b37d929f3851e571fc89979f56603e",
+        "browser": "158.0.8127.0",
+        "viewport": {
+          "width": 1240,
+          "height": 820
+        },
+        "startupMs": 1277.381293,
+        "first": {
+          "committedMs": 268.8571780000002,
+          "durableLabelMs": 1132.1048900000005
+        },
+        "second": {
+          "committedMs": 310.4196979999997,
+          "durableLabelMs": 1222.333407
+        },
+        "cameras": [
+          {
+            "name": "Разминка",
+            "zoom": "100%",
+            "offset": "x 0 · y 0"
+          },
+          {
+            "name": "Разбор",
+            "zoom": "93%",
+            "offset": "x 44 · y 30"
+          },
+          {
+            "name": "Практика",
+            "zoom": "86%",
+            "offset": "x 86 · y 57"
+          },
+          {
+            "name": "ДЗ",
+            "zoom": "79%",
+            "offset": "x 124 · y 82"
+          }
+        ],
+        "transitions": [
+          {
+            "name": "Разминка",
+            "elapsedMs": 2971.6216190000014
+          },
+          {
+            "name": "Разбор",
+            "elapsedMs": 2258.686973
+          },
+          {
+            "name": "Практика",
+            "elapsedMs": 2726.210586000001
+          },
+          {
+            "name": "ДЗ",
+            "elapsedMs": 2389.975047
+          }
+        ],
+        "bookmarksInLessonMode": 0,
+        "historyBefore": "4/1",
+        "historyAfter": "5/0",
+        "countAfterRedo": "103 объекта",
+        "redoPreserved": false,
+        "reloadMs": 934.5349159999969,
+        "restoreStatus": "Локальное сохранение",
+        "restoredObjects": 103,
+        "pdfMs": 6830.398058999996,
+        "pdfPages": 1,
+        "pdfBytes": 172918,
+        "external": [],
+        "api": []
+      }
+    },
+    {
+      "run": 2,
+      "log": "small-lesson-v3.log",
+      "report": {
+        "sourceSha": "52bc18c319c33f28b0e1e5d9153bc469743bfa20",
+        "fixtureSha256": "500dbf603a77352497b79b3123f8b9a694b37d929f3851e571fc89979f56603e",
+        "browser": "158.0.8127.0",
+        "viewport": {
+          "width": 1240,
+          "height": 820
+        },
+        "startupMs": 1520.625422,
+        "first": {
+          "committedMs": 270.2913800000006,
+          "durableLabelMs": 1122.4115870000005
+        },
+        "second": {
+          "committedMs": 413.0449669999998,
+          "durableLabelMs": 1242.2532350000001
+        },
+        "cameras": [
+          {
+            "name": "Разминка",
+            "zoom": "100%",
+            "offset": "x 0 · y 0"
+          },
+          {
+            "name": "Разбор",
+            "zoom": "93%",
+            "offset": "x 44 · y 30"
+          },
+          {
+            "name": "Практика",
+            "zoom": "86%",
+            "offset": "x 86 · y 57"
+          },
+          {
+            "name": "ДЗ",
+            "zoom": "79%",
+            "offset": "x 124 · y 82"
+          }
+        ],
+        "transitions": [
+          {
+            "name": "Разминка",
+            "elapsedMs": 2818.2484110000005
+          },
+          {
+            "name": "Разбор",
+            "elapsedMs": 2740.879259000001
+          },
+          {
+            "name": "Практика",
+            "elapsedMs": 2570.8346710000005
+          },
+          {
+            "name": "ДЗ",
+            "elapsedMs": 2799.119643000002
+          }
+        ],
+        "bookmarksInLessonMode": 0,
+        "historyBefore": "4/1",
+        "historyAfter": "5/0",
+        "countAfterRedo": "103 объекта",
+        "redoPreserved": false,
+        "reloadMs": 1275.9130250000017,
+        "restoreStatus": "Локальное сохранение",
+        "restoredObjects": 103,
+        "pdfMs": 5959.602319000001,
+        "pdfPages": 1,
+        "pdfBytes": 172918,
+        "external": [],
+        "api": []
+      }
+    },
+    {
+      "run": 3,
+      "log": "small-lesson-final.log",
+      "report": {
+        "sourceSha": "52bc18c319c33f28b0e1e5d9153bc469743bfa20",
+        "fixtureSha256": "500dbf603a77352497b79b3123f8b9a694b37d929f3851e571fc89979f56603e",
+        "browser": "158.0.8127.0",
+        "viewport": {
+          "width": 1240,
+          "height": 820
+        },
+        "startupMs": 1908.166718,
+        "first": {
+          "committedMs": 439.00521299999855,
+          "durableLabelMs": 862.1111139999994
+        },
+        "second": {
+          "committedMs": 365.0072629999995,
+          "durableLabelMs": 1260.4614220000003
+        },
+        "cameras": [
+          {
+            "name": "Разминка",
+            "zoom": "100%",
+            "offset": "x 0 · y 0"
+          },
+          {
+            "name": "Разбор",
+            "zoom": "93%",
+            "offset": "x 44 · y 30"
+          },
+          {
+            "name": "Практика",
+            "zoom": "86%",
+            "offset": "x 86 · y 57"
+          },
+          {
+            "name": "ДЗ",
+            "zoom": "79%",
+            "offset": "x 124 · y 82"
+          }
+        ],
+        "transitions": [
+          {
+            "name": "Разминка",
+            "elapsedMs": 3133.0213220000005
+          },
+          {
+            "name": "Разбор",
+            "elapsedMs": 2741.159059999998
+          },
+          {
+            "name": "Практика",
+            "elapsedMs": 2560.271710000001
+          },
+          {
+            "name": "ДЗ",
+            "elapsedMs": 2399.502012000001
+          }
+        ],
+        "bookmarksInLessonMode": 0,
+        "historyBefore": "4/1",
+        "historyAfter": "5/0",
+        "countAfterRedo": "103 объекта",
+        "redoPreserved": false,
+        "reloadMs": 1092.2043829999966,
+        "restoreStatus": "Локальное сохранение",
+        "restoredObjects": 103,
+        "pdfMs": 5958.070195,
+        "pdfPages": 1,
+        "pdfBytes": 172918,
+        "external": [],
+        "api": []
+      }
+    },
+    {
+      "run": 4,
+      "log": "new-tests.log",
+      "report": {
+        "sourceSha": "52bc18c319c33f28b0e1e5d9153bc469743bfa20",
+        "fixtureSha256": "500dbf603a77352497b79b3123f8b9a694b37d929f3851e571fc89979f56603e",
+        "browser": "158.0.8127.0",
+        "viewport": {
+          "width": 1240,
+          "height": 820
+        },
+        "startupMs": 1612.733231,
+        "first": {
+          "committedMs": 316.3420079999996,
+          "durableLabelMs": 1211.491539999999
+        },
+        "second": {
+          "committedMs": 326.2307529999998,
+          "durableLabelMs": 831.2281000000003
+        },
+        "cameras": [
+          {
+            "name": "Разминка",
+            "zoom": "100%",
+            "offset": "x 0 · y 0"
+          },
+          {
+            "name": "Разбор",
+            "zoom": "93%",
+            "offset": "x 44 · y 30"
+          },
+          {
+            "name": "Практика",
+            "zoom": "86%",
+            "offset": "x 86 · y 57"
+          },
+          {
+            "name": "ДЗ",
+            "zoom": "79%",
+            "offset": "x 124 · y 82"
+          }
+        ],
+        "transitions": [
+          {
+            "name": "Разминка",
+            "elapsedMs": 3156.6637530000007
+          },
+          {
+            "name": "Разбор",
+            "elapsedMs": 2324.1977929999994
+          },
+          {
+            "name": "Практика",
+            "elapsedMs": 2782.528896
+          },
+          {
+            "name": "ДЗ",
+            "elapsedMs": 2444.0647659999995
+          }
+        ],
+        "bookmarksInLessonMode": 0,
+        "historyBefore": "4/1",
+        "historyAfter": "5/0",
+        "countAfterRedo": "103 объекта",
+        "redoPreserved": false,
+        "reloadMs": 575.019145000002,
+        "restoreStatus": "Локальное сохранение",
+        "restoredObjects": 103,
+        "pdfMs": 8317.675347,
+        "pdfPages": 1,
+        "pdfBytes": 172917,
+        "external": [],
+        "api": []
+      }
+    }
+  ]
+}
