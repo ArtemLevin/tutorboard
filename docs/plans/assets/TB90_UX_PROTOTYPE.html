@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TutorBoard — прототип сценариев занятия</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: #f5f3ee;
+        --ink: #20201e;
+        --muted: #6b6a65;
+        --line: #c9c6bf;
+        --white: #fff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--paper);
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+      }
+      button,
+      select {
+        font: inherit;
+        color: inherit;
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 3px;
+        padding: 0.6rem 0.8rem;
+        min-height: 44px;
+        cursor: pointer;
+      }
+      button:hover:not(:disabled) {
+        background: #e8e5de;
+      }
+      button:disabled {
+        opacity: 0.42;
+        cursor: default;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      [tabindex]:focus-visible {
+        outline: 2px solid #264d77;
+        outline-offset: 3px;
+      }
+      .primary {
+        color: white;
+        background: #20201e;
+        border-color: #20201e;
+      }
+      .primary:hover:not(:disabled) {
+        background: #454544;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 20px;
+        border-bottom: 1px solid var(--line);
+        background: #fff;
+      }
+      .brand {
+        font-family: Georgia, serif;
+        font-size: 19px;
+        letter-spacing: 0.13em;
+      }
+      small,
+      .muted {
+        color: var(--muted);
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 260px;
+        min-height: calc(100vh - 70px);
+      }
+      .board {
+        padding: clamp(16px, 5vw, 56px);
+        background-image: radial-gradient(#d5d2cb 1px, transparent 1px);
+        background-size: 20px 20px;
+      }
+      .scene-controls {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        max-width: 100%;
+        margin-bottom: 28px;
+        flex-wrap: wrap;
+      }
+      .scene-title {
+        padding: 0.45rem 1rem;
+        min-width: 145px;
+        text-align: center;
+        background: #fff;
+        border: 1px solid var(--line);
+      }
+      .sheet {
+        max-width: 720px;
+        margin: auto;
+        background: #fff;
+        padding: clamp(16px, 4vw, 36px);
+        border: 1px solid var(--line);
+        min-height: 330px;
+      }
+      h1,
+      h2 {
+        font-family: Georgia, serif;
+        font-weight: 400;
+        margin: 0 0 12px;
+      }
+      h1 {
+        font-size: clamp(24px, 4vw, 36px);
+      }
+      h2 {
+        font-size: 22px;
+      }
+      .math {
+        font:
+          clamp(18px, 3vw, 26px)/1.8 Georgia,
+          serif;
+        margin: 20px 0;
+      }
+      .side {
+        background: #fff;
+        padding: 18px;
+        border-left: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .side button {
+        text-align: left;
+      }
+      .status {
+        min-height: 26px;
+        margin-top: 18px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      dialog {
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 22px;
+        width: min(460px, calc(100% - 24px));
+        max-height: 90vh;
+        color: var(--ink);
+        background: #fff;
+      }
+      dialog::backdrop {
+        background: #20201e55;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 18px;
+      }
+      .scene-order {
+        padding: 0;
+        list-style: none;
+      }
+      .scene-order li {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 6px 0;
+      }
+      .scene-order li span {
+        flex: 1;
+      }
+      .axis {
+        min-height: 58px;
+        display: grid;
+        grid-template-columns: repeat(11, minmax(0, 1fr));
+        align-items: start;
+        padding: 8px 0;
+      }
+      .axis span {
+        border-top: 1px solid var(--ink);
+        text-align: left;
+        position: relative;
+        font-size: 12px;
+        padding-top: 14px;
+      }
+      .axis span::before {
+        content: "";
+        position: absolute;
+        left: 2px;
+        top: -5px;
+        height: 10px;
+        border-left: 1px solid var(--ink);
+      }
+      .template {
+        margin: 12px 0;
+        padding: 12px 10px 0;
+        border: 1px solid var(--line);
+      }
+      .preview {
+        border: 1px dashed #6b6a65;
+        padding: 10px;
+        background: #faf9f6;
+      }
+      .review {
+        border-left: 3px solid #20201e;
+        padding: 12px;
+        margin: 12px 0;
+        background: #f5f3ee;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 650px) {
+        header {
+          padding: 10px 12px;
+          flex-wrap: wrap;
+        }
+        .brand {
+          font-size: 16px;
+        }
+        main {
+          display: block;
+        }
+        .board {
+          padding: 12px;
+        }
+        .side {
+          border-left: 0;
+          border-top: 1px solid var(--line);
+        }
+        .scene-controls {
+          margin-bottom: 12px;
+        }
+        .sheet {
+          min-height: 260px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span class="brand">TUTORBOARD</span
+      ><small>Проект интерфейса · без подключения к доске и модели</small>
+    </header>
+    <main>
+      <section class="board" aria-label="Демонстрационное полотно">
+        <nav class="scene-controls" aria-label="Сцены урока">
+          <button id="prev" aria-label="Предыдущая сцена">← Назад</button>
+          <div class="scene-title" id="scene-title" aria-live="polite"></div>
+          <button id="next" aria-label="Следующая сцена">Далее →</button>
+        </nav>
+        <article class="sheet" tabindex="0" aria-label="Содержание сцены">
+          <h1 id="heading"></h1>
+          <p id="instruction"></p>
+          <div class="math" id="solution"></div>
+          <div id="templates"></div>
+          <div id="comments"></div>
+          <p class="status" id="status" role="status">
+            Макет готов к проверке.
+          </p>
+        </article>
+      </section>
+      <aside class="side" aria-label="Действия преподавателя">
+        <h2>Инструменты</h2>
+        <p class="muted" id="pen">Перо · активно</p>
+        <button id="order">Порядок сцен</button>
+        <button id="template">Шаблон: числовая прямая</button>
+        <button id="review">Проверить решение</button>
+        <button id="undo" disabled>Отменить последнее добавление</button>
+        <small
+          >Переход между сценами сохраняет выбранный инструмент и очередь отмены
+          содержимого.</small
+        >
+      </aside>
+    </main>
+    <dialog id="order-dialog" aria-labelledby="order-heading">
+      <h2 id="order-heading">Порядок сцен</h2>
+      <ol id="scene-order" class="scene-order"></ol>
+      <div class="actions">
+        <button id="close-order" class="primary">Готово</button>
+      </div>
+    </dialog>
+    <dialog id="template-dialog" aria-labelledby="template-heading">
+      <h2 id="template-heading">Числовая прямая</h2>
+      <p>Шкала от 0 до 10. В готовой доске место выбирается на полотне.</p>
+      <div
+        class="preview"
+        id="axis-preview"
+        aria-label="Предпросмотр числовой прямой"
+      ></div>
+      <div class="actions">
+        <button id="template-cancel">Отмена</button
+        ><button id="insert" class="primary">Вставить</button>
+      </div>
+    </dialog>
+    <dialog id="review-dialog" aria-labelledby="review-heading">
+      <h2 id="review-heading">Проверить решение</h2>
+      <div id="review-input">
+        <p>Передаваемый фрагмент</p>
+        <pre class="preview">
+x/12 = 3/4
+4x = 36
+x = 8</pre>
+        <label for="provider">Провайдер</label>
+        <select id="provider">
+          <option>Локальная модель</option>
+          <option>Облачная модель</option>
+        </select>
+        <p id="cloud" hidden>
+          В рабочей версии облачной модели будет передан только показанный
+          фрагмент после подтверждения. Этот макет ничего не отправляет.
+        </p>
+        <div class="actions">
+          <button id="review-cancel">Отмена</button
+          ><button id="send" class="primary">Получить пример ответа</button>
+        </div>
+      </div>
+      <div id="review-output" hidden>
+        <p class="muted">
+          Фиксированный учебный пример. Запрос к модели не выполнялся.
+        </p>
+        <div class="review">
+          Ошибка в последнем переходе. Из 4x = 36 следует x = 9.
+        </div>
+        <div class="actions">
+          <button id="reject">Отклонить</button
+          ><button id="accept" class="primary">Вставить комментарий</button>
+        </div>
+      </div>
+    </dialog>
+    <script>
+      "use strict";
+      const byId = (id) => document.getElementById(id);
+      const scenes = [
+        {
+          id: "warmup",
+          name: "Разминка",
+          instruction: "Вспомните основное свойство пропорции.",
+          solution: "a / b = c / d",
+        },
+        {
+          id: "review",
+          name: "Разбор",
+          instruction: "Проверьте переходы в решении.",
+          solution: "x/12 = 3/4  →  4x = 36  →  x = 8",
+        },
+        {
+          id: "practice",
+          name: "Практика",
+          instruction: "Решите уравнение и отметьте ответ на прямой.",
+          solution: "x/15 = 2/5",
+        },
+        {
+          id: "homework",
+          name: "ДЗ",
+          instruction: "Решите пропорцию и объясните каждый переход.",
+          solution: "x/18 = 5/6",
+        },
+      ];
+      let scene = 0;
+      const additions = [];
+      function axis() {
+        const node = document.createElement("div");
+        node.className = "axis";
+        for (let n = 0; n <= 10; n++) {
+          const span = document.createElement("span");
+          span.textContent = n;
+          node.append(span);
+        }
+        return node;
+      }
+      function update(message) {
+        const s = scenes[scene];
+        byId("scene-title").textContent =
+          scene + 1 + " / " + scenes.length + " · " + s.name;
+        byId("heading").textContent = s.name;
+        byId("instruction").textContent = s.instruction;
+        byId("solution").textContent = s.solution;
+        byId("prev").disabled = scene === 0;
+        byId("next").disabled = scene === scenes.length - 1;
+        byId("undo").disabled = additions.length === 0;
+        byId("review").disabled = s.id !== "review";
+        byId("templates").replaceChildren();
+        byId("comments").replaceChildren();
+        for (const item of additions.filter((a) => a.sceneId === s.id)) {
+          const node = document.createElement("div");
+          node.className = item.kind === "template" ? "template" : "review";
+          if (item.kind === "template") {
+            node.append(axis());
+          } else {
+            node.textContent =
+              "Ошибка в последнем переходе. Из 4x = 36 следует x = 9.";
+          }
+          byId(item.kind === "template" ? "templates" : "comments").append(
+            node,
+          );
+        }
+        if (message) byId("status").textContent = message;
+      }
+      byId("prev").onclick = () => {
+        if (scene > 0) {
+          scene--;
+          update("Сцена изменена. Содержание сохранено.");
+        }
+      };
+      byId("next").onclick = () => {
+        if (scene < scenes.length - 1) {
+          scene++;
+          update("Сцена изменена. Содержание сохранено.");
+        }
+      };
+      function renderOrder(focusId, direction) {
+        const list = byId("scene-order");
+        list.replaceChildren();
+        let target;
+        scenes.forEach((entry, index) => {
+          const row = document.createElement("li"),
+            label = document.createElement("span");
+          label.textContent = entry.name;
+          row.append(label);
+          for (const delta of [-1, 1]) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = delta < 0 ? "↑" : "↓";
+            button.setAttribute(
+              "aria-label",
+              entry.name + (delta < 0 ? " выше" : " ниже"),
+            );
+            button.disabled =
+              index + delta < 0 || index + delta >= scenes.length;
+            button.onclick = () => {
+              const activeId = scenes[scene].id;
+              const [moved] = scenes.splice(index, 1);
+              scenes.splice(index + delta, 0, moved);
+              scene = scenes.findIndex((item) => item.id === activeId);
+              update("Порядок сцен изменён.");
+              renderOrder(entry.id, delta);
+            };
+            if (
+              entry.id === focusId &&
+              (delta === direction || !target) &&
+              !button.disabled
+            )
+              target = button;
+            row.append(button);
+          }
+          list.append(row);
+        });
+        if (target) target.focus();
+      }
+      byId("order").onclick = () => {
+        renderOrder();
+        byId("order-dialog").showModal();
+      };
+      byId("close-order").onclick = () => byId("order-dialog").close();
+      byId("template").onclick = () => byId("template-dialog").showModal();
+      byId("template-cancel").onclick = () => byId("template-dialog").close();
+      byId("insert").onclick = () => {
+        additions.push({ sceneId: scenes[scene].id, kind: "template" });
+        byId("template-dialog").close();
+        update("Числовая прямая добавлена.");
+      };
+      byId("review").onclick = () => {
+        byId("review-input").hidden = false;
+        byId("review-output").hidden = true;
+        byId("provider").selectedIndex = 0;
+        byId("cloud").hidden = true;
+        byId("review-dialog").showModal();
+      };
+      byId("provider").onchange = () => {
+        byId("cloud").hidden = byId("provider").selectedIndex === 0;
+      };
+      byId("review-cancel").onclick = () => byId("review-dialog").close();
+      byId("send").onclick = () => {
+        byId("review-input").hidden = true;
+        byId("review-output").hidden = false;
+        byId("accept").focus();
+      };
+      byId("reject").onclick = () => byId("review-dialog").close();
+      byId("accept").onclick = () => {
+        additions.push({ sceneId: scenes[scene].id, kind: "comment" });
+        byId("review-dialog").close();
+        update("Комментарий добавлен отдельно от решения.");
+      };
+      byId("undo").onclick = () => {
+        if (additions.length) {
+          const latest = additions.pop();
+          scene = scenes.findIndex((entry) => entry.id === latest.sceneId);
+          update("Последнее добавление отменено.");
+        }
+      };
+      byId("axis-preview").append(axis());
+      update();
+    </script>
+  </body>
+</html>
