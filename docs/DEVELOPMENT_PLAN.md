@@ -1520,3 +1520,5 @@ PostgreSQL/Redis/S3, browser, contract и immutable-image gates текущих H
 4. ручное protected production approval и проверенный rollback.
 
 Phase 9 остаётся отдельным post-1.0 roadmap и не расширяет текущий release.
+
+Детализация Phase 9+ от 29.12.2026: [TutorBoard — roadmap интеллектуальной предметной доски](plans/INTELLIGENT_BOARD_ROADMAP_2026-12-29.md). Документ описывает proposed этапы, зависимости, критерии приемки и release gates; текущая последовательность и operational priorities из `PLAN.md` сохраняются.
