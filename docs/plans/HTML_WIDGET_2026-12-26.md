@@ -189,3 +189,20 @@ preserve latest geometry and style without overriding a competing edit or
 recreating a removed object. Manual editing of the target is disabled while
 pending; cancellation, failure, stale response and identical source never
 write a replacement. Execution remains opt-in, Undo brings back inert source.
+
+### Live widget raster on board export — 30 December 2026
+
+Supersedes the static-export placeholder-only rule for explicitly running
+widgets. PDF (including Shift+S), PNG and SVG capture the current DOM/SVG/
+readable canvas in its existing opaque-origin runner and composite a bounded
+PNG at the widget's normal scene transform and opacity. Capture is requested
+only by a board export; the pinned MIT rasterizer is bundled with the board
+and executes inside the runner's existing CSP. A dedicated reply port accepts
+only bounded PNG data, validates the PNG header and browser decoding, and
+times out without blocking the rest of the board. No HTML, SVG source,
+cross-origin DOM access, external resources, added sandbox capabilities,
+persistent previews, automatic execution or document schema changes.
+Stopped/unstarted widgets still export inert frames. Failed/over-limit
+captures retain their frames and report the count. CSS/DOM rasterization is
+best effort (e.g. unsupported CSS, scrolled content, video and WebGL without a
+readable drawing buffer need not match browser compositing pixel-for-pixel).

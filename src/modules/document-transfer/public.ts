@@ -18,3 +18,8 @@ export {
   embedBoardMediaForSnapshot,
   type BoardSnapshotMediaLoader,
 } from "./media-snapshot";
+
+export {
+  isWidgetSnapshotPng,
+  type BoardWidgetSnapshotImages,
+} from "./widget-snapshot";

@@ -531,3 +531,189 @@ test("@smoke SVG without viewBox or dimensions fits its geometry, including nega
   );
   await expect(frame.locator("rect")).toBeVisible();
 });
+
+test("@smoke exports the live widget raster through PDF hotkey and PNG/SVG settings", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await placeFromShortcut(
+    page,
+    { x: 120, y: 120 },
+    `
+    <!doctype html><html><body style="margin:0;background:#ff00ff">
+    <button onclick="document.body.style.background='#00ff00';this.textContent='Changed'">Change</button>
+    </body></html>`,
+  );
+  const frame = page.frameLocator('iframe[title="Работающая HTML-страница"]');
+  await frame.getByRole("button", { name: "Change" }).click();
+  await expect(frame.getByRole("button", { name: "Changed" })).toBeVisible();
+
+  await page.getByTestId("board-stage").focus();
+  const pdfPromise = page.waitForEvent("download");
+  await page.keyboard.press("Shift+s");
+  const pdf = await pdfPromise;
+  expect(pdf.suggestedFilename()).toBe("tutorboard-board.pdf");
+  const pdfPath = await pdf.path();
+  const { readFile } = await import("node:fs/promises");
+  const { PDFDocument, PDFName, PDFRawStream } = await import("pdf-lib");
+  const { inflateSync } = await import("node:zlib");
+  const pdfDoc = await PDFDocument.load(await readFile(pdfPath));
+  const images = pdfDoc.context
+    .enumerateIndirectObjects()
+    .flatMap(([, value]) =>
+      value instanceof PDFRawStream &&
+      value.dict.get(PDFName.of("Subtype")) === PDFName.of("Image") &&
+      value.dict.get(PDFName.of("ColorSpace")) === PDFName.of("DeviceRGB")
+        ? [inflateSync(value.getContents())]
+        : [],
+    );
+  expect(
+    images.some((bytes) =>
+      bytes.includes(Buffer.from([0, 255, 0, 0, 255, 0, 0, 255, 0])),
+    ),
+  ).toBe(true);
+
+  await page.getByRole("button", { name: "Развернуть инструменты" }).hover();
+  await page.getByRole("button", { name: "Настройки доски" }).click();
+  const settings = page.getByRole("dialog", { name: "Настройки доски" });
+  const svgPromise = page.waitForEvent("download");
+  await settings.getByRole("button", { name: "Снимок SVG" }).click();
+  const svg = await readFile(await (await svgPromise).path(), "utf8");
+  expect(svg).toContain('href="data:image/png;base64,');
+  expect(svg).not.toContain("onclick");
+  expect(svg).not.toContain("<script");
+
+  const pngPromise = page.waitForEvent("download");
+  await settings.getByRole("button", { name: "Снимок PNG" }).click();
+  const png = await readFile(await (await pngPromise).path());
+  const { createRequire } = await import("node:module");
+  const { PNG } = createRequire(import.meta.url)("pngjs") as {
+    PNG: {
+      sync: {
+        read(input: Buffer): { data: Buffer; width: number; height: number };
+      };
+    };
+  };
+  const decoded = PNG.sync.read(png);
+  const center =
+    4 *
+    (Math.floor(decoded.height / 2) * decoded.width +
+      Math.floor(decoded.width / 2));
+  expect([...decoded.data.subarray(center, center + 4)]).toEqual([
+    0, 255, 0, 255,
+  ]);
+  // Capture is read-only and does not reload the running frame.
+  await expect(frame.getByRole("button", { name: "Changed" })).toHaveCount(1);
+});
+
+test("@smoke exports separate live SVG and canvas widgets and keeps stopped source inert", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await placeFromShortcut(
+    page,
+    { x: 120, y: 120 },
+    `
+    <!doctype html><canvas width="100" height="100" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
+    <script>const context=document.querySelector('canvas').getContext('2d');
+    context.fillStyle='#ff0000';context.fillRect(0,0,100,100)</script>`,
+  );
+  await placeFromShortcut(
+    page,
+    { x: 550, y: 120 },
+    `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 180"><rect width="280" height="180" fill="#0000ff"/></svg>`.trim(),
+  );
+  const frames = page.locator('iframe[title="Работающая HTML-страница"]');
+  await expect(frames).toHaveCount(2);
+  await expect(
+    page
+      .frameLocator('iframe[title="Работающая HTML-страница"]')
+      .nth(1)
+      .locator("svg"),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Развернуть инструменты" }).hover();
+  await page.getByRole("button", { name: "Настройки доски" }).click();
+  const settings = page.getByRole("dialog", { name: "Настройки доски" });
+  const firstDownload = page.waitForEvent("download");
+  await settings.getByRole("button", { name: "Снимок SVG" }).click();
+  const { readFile } = await import("node:fs/promises");
+  const svg = await readFile(await (await firstDownload).path(), "utf8");
+  const matches = [...svg.matchAll(/href="data:image\/png;base64,([^"]+)"/g)];
+  expect(matches).toHaveLength(2);
+  const { createRequire } = await import("node:module");
+  const { PNG } = createRequire(import.meta.url)("pngjs") as {
+    PNG: {
+      sync: {
+        read(input: Buffer): { data: Buffer; width: number; height: number };
+      };
+    };
+  };
+  const colors = matches.map(([, base64]) => {
+    if (base64 === undefined) throw new Error("Missing widget raster");
+    const decoded = PNG.sync.read(Buffer.from(base64, "base64"));
+    const center =
+      4 *
+      (Math.floor(decoded.height / 2) * decoded.width +
+        Math.floor(decoded.width / 2));
+    return [...decoded.data.subarray(center, center + 4)];
+  });
+  expect(colors).toEqual([
+    [255, 0, 0, 255],
+    [0, 0, 255, 255],
+  ]);
+
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Выйти из виджета" }).first().click();
+  await expect(frames).toHaveCount(1);
+  await page.getByRole("button", { name: "Развернуть инструменты" }).hover();
+  await page.getByRole("button", { name: "Настройки доски" }).click();
+  const secondDownload = page.waitForEvent("download");
+  await settings.getByRole("button", { name: "Снимок SVG" }).click();
+  const stopped = await readFile(await (await secondDownload).path(), "utf8");
+  expect([...stopped.matchAll(/href="data:image\/png;base64,/g)]).toHaveLength(
+    1,
+  );
+  expect(await frames.count()).toBe(1);
+});
+
+test("@smoke rejects a widget-supplied non-PNG snapshot without losing the board export", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await placeFromShortcut(
+    page,
+    { x: 120, y: 120 },
+    `
+    <p>Untrusted widget</p><script>
+    window.addEventListener('message', event => {
+      if (event.data?.kind === 'tutorboard.html-widget.snapshot') {
+        event.ports[0].postMessage('data:image/svg+xml,<svg onload="alert(1)"/>');
+      }
+    });
+    </script>`,
+  );
+  await expect(
+    page
+      .frameLocator('iframe[title="Работающая HTML-страница"]')
+      .getByText("Untrusted widget"),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Развернуть инструменты" }).hover();
+  await page.getByRole("button", { name: "Настройки доски" }).click();
+  const download = page.waitForEvent("download");
+  await page
+    .getByRole("dialog", { name: "Настройки доски" })
+    .getByRole("button", { name: "Снимок SVG" })
+    .click();
+  const { readFile } = await import("node:fs/promises");
+  const svg = await readFile(await (await download).path(), "utf8");
+  expect(svg).toContain("HTML-виджет");
+  expect(svg).not.toContain("data:image/svg+xml");
+  expect(svg).not.toContain("onload=");
+  await expect(
+    page
+      .getByText("Не удалось снять содержимое виджетов: 1.", { exact: false })
+      .first(),
+  ).toBeVisible();
+});

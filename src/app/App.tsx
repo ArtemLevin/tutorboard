@@ -39,6 +39,10 @@ import {
   releaseClearedBoardImageResources,
   shouldResetBoardRenderResources,
 } from "./board/controllers/clear-resource-lifecycle";
+import {
+  createHtmlWidgetSnapshotRegistry,
+  type WidgetCaptureResult,
+} from "./board/html-widget-snapshot";
 import { createHtmlWidgetViewportStore } from "./board/html-widget-viewport";
 import { HtmlWidgetWorkspace } from "./board/views/HtmlWidgetWorkspace";
 import { useBoardDocumentController } from "./board/controllers/useBoardDocumentController";
@@ -140,11 +144,23 @@ export interface AppProps {
   readonly onDocumentChange?: (document: BoardDocument) => void;
   readonly onExportDocument?: ((document: BoardDocument) => void) | undefined;
   readonly onExportPngSnapshot?:
-    ((document: BoardDocument) => void) | undefined;
+    | ((
+        document: BoardDocument,
+        capture?: Promise<WidgetCaptureResult>,
+      ) => void)
+    | undefined;
   readonly onExportPdfSnapshot?:
-    ((document: BoardDocument) => void) | undefined;
+    | ((
+        document: BoardDocument,
+        capture?: Promise<WidgetCaptureResult>,
+      ) => void)
+    | undefined;
   readonly onExportSvgSnapshot?:
-    ((document: BoardDocument) => void) | undefined;
+    | ((
+        document: BoardDocument,
+        capture?: Promise<WidgetCaptureResult>,
+      ) => void)
+    | undefined;
   readonly onExportDiagnostics?: () => void;
   readonly onImportDocument?: (file: File) => void;
   readonly onShareBoard?: (() => void) | undefined;
@@ -318,6 +334,10 @@ export function App({
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [htmlWidgetPlacementOpen, setHtmlWidgetPlacementOpen] = useState(false);
   const htmlWidgetViewport = useMemo(() => createHtmlWidgetViewportStore(), []);
+  const widgetSnapshots = useMemo(
+    () => createHtmlWidgetSnapshotRegistry(document.id),
+    [document.id],
+  );
   // Shared writers require the corresponding server contract rollout first.
   const htmlWidgetsEnabled =
     historyEnabled || environment.features.sharedHtmlWidgets;
@@ -931,10 +951,18 @@ export function App({
         }
       : undefined;
 
-  const exportPdfSnapshot =
-    onExportPdfSnapshot === undefined
+  const bindSnapshotExport = (exporter: AppProps["onExportPdfSnapshot"]) =>
+    exporter === undefined
       ? undefined
-      : () => onExportPdfSnapshot(getDocument());
+      : () => {
+          const current = getDocument();
+          const capture = widgetSnapshots.capture(current);
+          if (capture === undefined) exporter(current);
+          else exporter(current, capture);
+        };
+  const exportPdfSnapshot = bindSnapshotExport(onExportPdfSnapshot);
+  const exportPngSnapshot = bindSnapshotExport(onExportPngSnapshot);
+  const exportSvgSnapshot = bindSnapshotExport(onExportSvgSnapshot);
 
   useBoardKeyboardShortcuts({
     activeTool,
@@ -1066,6 +1094,7 @@ export function App({
           onFocusBoard={focusBoard}
           scene={visibleScene}
           viewportStore={htmlWidgetViewport}
+          snapshotRegistry={widgetSnapshots}
           documentController={documentController}
           selection={selection}
           selectionActive={activeTool === selectionToolId}
@@ -1135,16 +1164,8 @@ export function App({
             onCreatePlot={plots.create}
             onCreateHtmlWidget={createHtmlWidget}
             onExportPdfSnapshot={exportPdfSnapshot}
-            onExportPngSnapshot={
-              onExportPngSnapshot === undefined
-                ? undefined
-                : () => onExportPngSnapshot(getDocument())
-            }
-            onExportSvgSnapshot={
-              onExportSvgSnapshot === undefined
-                ? undefined
-                : () => onExportSvgSnapshot(getDocument())
-            }
+            onExportPngSnapshot={exportPngSnapshot}
+            onExportSvgSnapshot={exportSvgSnapshot}
             onOpenSettings={() => {
               geometry.setOpen(false);
               setSettingsOpen(true);
@@ -1180,9 +1201,9 @@ export function App({
           }}
           onExportDiagnostics={onExportDiagnostics}
           onExportDocument={onExportDocument}
-          onExportPdfSnapshot={onExportPdfSnapshot}
-          onExportPngSnapshot={onExportPngSnapshot}
-          onExportSvgSnapshot={onExportSvgSnapshot}
+          onExportPdfSnapshot={exportPdfSnapshot}
+          onExportPngSnapshot={exportPngSnapshot}
+          onExportSvgSnapshot={exportSvgSnapshot}
           onImportDocument={onImportDocument}
           onFitAll={fitAll}
           onFitSelection={fitSelection}

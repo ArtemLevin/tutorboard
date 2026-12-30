@@ -29,6 +29,8 @@ import {
 } from "../html-widget-source";
 import { generateAiSource, type AiRequest } from "../html-widget-ai";
 import { AiWidgetForm } from "./AiWidgetForm";
+import snapshotRenderer from "html-to-image/dist/html-to-image.js?raw";
+import type { HtmlWidgetSnapshotRegistry } from "../html-widget-snapshot";
 import type { HtmlWidgetViewportStore } from "../html-widget-viewport";
 import "./HtmlWidgetWorkspace.css";
 
@@ -367,7 +369,9 @@ function RunningFrame({
   onFocusBoard,
   onRevise,
   aiPending,
+  snapshotRegistry,
 }: {
+  readonly snapshotRegistry: HtmlWidgetSnapshotRegistry;
   readonly source: string;
   readonly item: BoardRenderItem;
   readonly viewport: ViewportState;
@@ -381,6 +385,11 @@ function RunningFrame({
   const frame = useRef<HTMLIFrameElement>(null);
   const [keyboardMode, setKeyboardMode] = useState(false);
   const geometry = frameGeometry(item, viewport);
+  useEffect(() => {
+    const current = frame.current;
+    if (current !== null)
+      return snapshotRegistry.register(item.object.id, source, current);
+  }, [snapshotRegistry, item.object.id, source]);
   useEffect(() => {
     let pendingFocus: number | null = null;
     const handoff = (current: HTMLIFrameElement) => {
@@ -475,7 +484,12 @@ function RunningFrame({
           if (sent.current) return;
           sent.current = true;
           event.currentTarget.contentWindow?.postMessage(
-            { kind: "tutorboard.html-widget.run", html: source, svgStart },
+            {
+              kind: "tutorboard.html-widget.run",
+              html: source,
+              svgStart,
+              snapshotRenderer,
+            },
             "*",
           );
         }}
@@ -511,6 +525,7 @@ export function HtmlWidgetWorkspace({
   onFocusBoard,
   scene,
   viewportStore,
+  snapshotRegistry,
   documentController,
   selection,
   selectionActive,
@@ -522,6 +537,7 @@ export function HtmlWidgetWorkspace({
   readonly onFocusBoard: () => void;
   readonly scene: BoardSceneReadModel;
   readonly viewportStore: HtmlWidgetViewportStore;
+  readonly snapshotRegistry: HtmlWidgetSnapshotRegistry;
   readonly documentController: BoardDocumentController;
   readonly selection: BoardSelectionController;
   readonly selectionActive: boolean;
@@ -878,6 +894,7 @@ export function HtmlWidgetWorkspace({
         <RunningFrame
           key={session.session}
           source={session.source}
+          snapshotRegistry={snapshotRegistry}
           item={item}
           viewport={viewport}
           onFocusBoard={onFocusBoard}

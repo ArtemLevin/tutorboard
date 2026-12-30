@@ -49,6 +49,10 @@ import {
   renderBoardSnapshotSvg,
 } from "../modules/document-transfer/public";
 import type { MathInkRecognizer } from "../modules/handwritten-function/public";
+import {
+  widgetCaptureWarning,
+  type WidgetCaptureResult,
+} from "./board/html-widget-snapshot";
 import { App, type AppPersistenceStatus } from "./App";
 import {
   chooseTeacher,
@@ -707,29 +711,44 @@ function SyncedWorkspace({
   const exportSnapshot = async (
     document: BoardDocument,
     kind: "pdf" | "png" | "svg",
+    capture?: Promise<WidgetCaptureResult>,
   ): Promise<void> => {
     setEvidenceStatus("Подготавливаем изображения доски для экспорта…");
     try {
+      const context = currentAccessContextRef.current;
+      const mediaAccessEpoch = mediaImportEpochRef.current;
+      const result = await capture;
+      if (
+        !activeRef.current ||
+        currentAccessContextRef.current !== context ||
+        mediaImportEpochRef.current !== mediaAccessEpoch ||
+        accessRefreshInFlightRef.current !== null
+      ) {
+        throw new Error("Права доступа изменились во время подготовки снимка.");
+      }
       const resolved = await prepareExportSnapshot(document);
+      const options = result ? { widgetImages: result.images } : {};
       if (kind === "svg") {
         downloadBlob(
           "tutorboard-snapshot.svg",
-          new Blob([renderBoardSnapshotSvg(resolved)], {
+          new Blob([renderBoardSnapshotSvg(resolved, options)], {
             type: "image/svg+xml",
           }),
         );
       } else if (kind === "png") {
         downloadBlob(
           "tutorboard-snapshot.png",
-          await renderBoardSnapshotPng(resolved),
+          await renderBoardSnapshotPng(resolved, options),
         );
       } else {
         downloadBlob(
           "tutorboard-board.pdf",
-          await renderBoardSnapshotPdf(resolved),
+          await renderBoardSnapshotPdf(resolved, options),
         );
       }
-      setEvidenceStatus("Снимок доски сохранён.");
+      setEvidenceStatus(
+        "Снимок доски сохранён." + widgetCaptureWarning(result),
+      );
     } catch (error) {
       setEvidenceStatus(
         error instanceof Error
@@ -1307,17 +1326,20 @@ function SyncedWorkspace({
           }
           onExportPdfSnapshot={
             state.capabilities.includes("board.export")
-              ? (document) => void exportSnapshot(document, "pdf")
+              ? (document, capture) =>
+                  void exportSnapshot(document, "pdf", capture)
               : undefined
           }
           onExportPngSnapshot={
             state.capabilities.includes("board.export")
-              ? (document) => void exportSnapshot(document, "png")
+              ? (document, capture) =>
+                  void exportSnapshot(document, "png", capture)
               : undefined
           }
           onExportSvgSnapshot={
             state.capabilities.includes("board.export")
-              ? (document) => void exportSnapshot(document, "svg")
+              ? (document, capture) =>
+                  void exportSnapshot(document, "svg", capture)
               : undefined
           }
           onShareBoard={
