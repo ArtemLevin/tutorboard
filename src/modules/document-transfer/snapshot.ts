@@ -19,6 +19,10 @@ import {
   type Transform2D,
   type Vec2,
 } from "../../core/public";
+import {
+  isWidgetSnapshotPng,
+  type BoardWidgetSnapshotImages,
+} from "./widget-snapshot";
 import { renderSafeMathLabel } from "../../shared/safe-math-label";
 
 export interface BoardSnapshotOptions {
@@ -26,6 +30,7 @@ export interface BoardSnapshotOptions {
   readonly padding?: number;
   readonly pixelRatio?: number;
   readonly width?: number;
+  readonly widgetImages?: BoardWidgetSnapshotImages;
 }
 
 export interface BoardSnapshotBounds {
@@ -316,7 +321,10 @@ function coordinatePlotMarkup(object: CoordinatePlotObject): string {
   ].join("");
 }
 
-function objectMarkup(object: BoardObject): string {
+function objectMarkup(
+  object: BoardObject,
+  widgetImages?: BoardWidgetSnapshotImages,
+): string {
   const common = `${styleAttributes(object)} ${objectTransformAttribute(object)}`;
   switch (object.kind) {
     case "drawing.pen-stroke": {
@@ -359,8 +367,13 @@ function objectMarkup(object: BoardObject): string {
     }
     case "image.embedded":
       return `<image ${common} height="${number(object.size.height)}" href="${escapeXml(object.dataUrl)}" preserveAspectRatio="none" width="${number(object.size.width)}"/>`;
-    case "widget.html":
+    case "widget.html": {
+      const image = widgetImages?.get(object.id);
+      if (isWidgetSnapshotPng(image)) {
+        return `<image ${objectTransformAttribute(object)} opacity="${number(object.style.opacity)}" height="${number(object.size.height)}" href="${image}" preserveAspectRatio="none" width="${number(object.size.width)}"/>`;
+      }
       return `<g ${objectTransformAttribute(object)}><rect fill="#ffffff" height="${number(object.size.height)}" rx="4" stroke="#98a2b3" width="${number(object.size.width)}"/><title>HTML-виджет (интерактивное содержимое не экспортируется)</title></g>`;
+    }
     case "media.asset":
       return `<g ${objectTransformAttribute(object)} data-media-asset-id="${escapeXml(object.assetId)}"><rect fill="#f2f4f7" height="${number(object.size.height)}" rx="8" stroke="#98a2b3" stroke-width="1" width="${number(object.size.width)}"/><text fill="#475467" font-family="Inter, ui-sans-serif, system-ui" font-size="16" x="16" y="28">${escapeXml(object.fileName)}</text></g>`;
     case "svg-import.svg":
@@ -368,11 +381,14 @@ function objectMarkup(object: BoardObject): string {
   }
 }
 
-function itemMarkup(item: BoardRenderItem): string {
+function itemMarkup(
+  item: BoardRenderItem,
+  widgetImages?: BoardWidgetSnapshotImages,
+): string {
   return item.transforms.reduceRight(
     (content, transform) =>
       `<g transform="${transformAttribute(transform)}">${content}</g>`,
-    objectMarkup(item.object),
+    objectMarkup(item.object, widgetImages),
   );
 }
 
@@ -669,13 +685,14 @@ export function resolveBoardSnapshotLayout(
 function renderBoardSnapshotSvgWithLayout(
   document: BoardDocument,
   layout: BoardSnapshotLayout,
+  widgetImages?: BoardWidgetSnapshotImages,
 ): string {
   const scene = selectBoardScene(document);
   const visibleItems = scene.items.filter(({ object }) => object.visible);
   const content =
     visibleItems.length === 0
       ? ""
-      : `<g transform="translate(${number(layout.translation.x)} ${number(layout.translation.y)}) scale(${number(layout.scale)})">${visibleItems.map((item) => itemMarkup(item)).join("")}</g>`;
+      : `<g transform="translate(${number(layout.translation.x)} ${number(layout.translation.y)}) scale(${number(layout.scale)})">${visibleItems.map((item) => itemMarkup(item, widgetImages)).join("")}</g>`;
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${escapeXml(document.title)}" width="${number(layout.width)}" height="${number(layout.height)}" viewBox="0 0 ${number(layout.width)} ${number(layout.height)}" color-interpolation="sRGB" color-interpolation-filters="sRGB" shape-rendering="geometricPrecision" text-rendering="geometricPrecision">`,
     `<rect width="100%" height="100%" fill="${snapshotBackground}"/>`,
@@ -691,6 +708,7 @@ export function renderBoardSnapshotSvg(
   return renderBoardSnapshotSvgWithLayout(
     document,
     resolveBoardSnapshotLayout(document, options),
+    options.widgetImages,
   );
 }
 
@@ -721,7 +739,11 @@ async function rasterizeBoardSnapshot(
   options: BoardSnapshotOptions,
 ): Promise<Blob> {
   const layout = resolveBoardSnapshotLayout(document, options);
-  const svg = renderBoardSnapshotSvgWithLayout(document, layout);
+  const svg = renderBoardSnapshotSvgWithLayout(
+    document,
+    layout,
+    options.widgetImages,
+  );
   const source = new Blob([svg], { type: "image/svg+xml" });
   const url = URL.createObjectURL(source);
   try {

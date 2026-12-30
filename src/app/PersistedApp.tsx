@@ -23,6 +23,10 @@ import {
 } from "../modules/local-persistence/public";
 import type { MathInkRecognizer } from "../modules/handwritten-function/public";
 import { validateStoredSvgDocument } from "../modules/svg-import/public";
+import {
+  widgetCaptureWarning,
+  type WidgetCaptureResult,
+} from "./board/html-widget-snapshot";
 import { App, createInitialDocument, type AppPersistenceStatus } from "./App";
 
 const localDocumentId = documentId("document:local-board");
@@ -189,31 +193,50 @@ function PersistedWorkspace({
   );
 
   const exportSnapshot = useCallback(
-    (document: BoardDocument) => {
-      downloadText(
-        "tutorboard-snapshot.svg",
-        renderBoardSnapshotSvg(document),
-        "image/svg+xml",
-      );
-      onNotification?.({
-        kind: "success",
-        message: "SVG-снимок экспортирован",
-      });
+    async (document: BoardDocument, capture?: Promise<WidgetCaptureResult>) => {
+      try {
+        const result = await capture;
+        downloadText(
+          "tutorboard-snapshot.svg",
+          renderBoardSnapshotSvg(
+            document,
+            result ? { widgetImages: result.images } : {},
+          ),
+          "image/svg+xml",
+        );
+        const warning = widgetCaptureWarning(result);
+        setImportError(warning.trim() || null);
+        onNotification?.({
+          kind: warning ? "info" : "success",
+          message: "SVG-снимок экспортирован" + warning,
+        });
+      } catch {
+        setImportError("Не удалось создать SVG-снимок.");
+        onNotification?.({
+          kind: "error",
+          message: "Не удалось создать SVG-снимок",
+        });
+      }
     },
     [onNotification],
   );
 
   const exportPngSnapshot = useCallback(
-    async (document: BoardDocument) => {
+    async (document: BoardDocument, capture?: Promise<WidgetCaptureResult>) => {
       try {
+        const result = await capture;
         downloadBlob(
           "tutorboard-snapshot.png",
-          await renderBoardSnapshotPng(document),
+          await renderBoardSnapshotPng(
+            document,
+            result ? { widgetImages: result.images } : {},
+          ),
         );
-        setImportError(null);
+        const warning = widgetCaptureWarning(result);
+        setImportError(warning.trim() || null);
         onNotification?.({
-          kind: "success",
-          message: "PNG-снимок экспортирован",
+          kind: warning ? "info" : "success",
+          message: "PNG-снимок экспортирован" + warning,
         });
       } catch {
         setImportError(
@@ -229,16 +252,21 @@ function PersistedWorkspace({
   );
 
   const exportPdfSnapshot = useCallback(
-    async (document: BoardDocument) => {
+    async (document: BoardDocument, capture?: Promise<WidgetCaptureResult>) => {
       try {
+        const result = await capture;
         downloadBlob(
           "tutorboard-board.pdf",
-          await renderBoardSnapshotPdf(document),
+          await renderBoardSnapshotPdf(
+            document,
+            result ? { widgetImages: result.images } : {},
+          ),
         );
-        setImportError(null);
+        const warning = widgetCaptureWarning(result);
+        setImportError(warning.trim() || null);
         onNotification?.({
-          kind: "success",
-          message: "PDF доски сохранён",
+          kind: warning ? "info" : "success",
+          message: "PDF доски сохранён" + warning,
         });
       } catch {
         setImportError(
@@ -312,15 +340,19 @@ function PersistedWorkspace({
       onExportDiagnostics={() => void exportDiagnostics()}
       onExportPngSnapshot={
         enableSnapshots
-          ? (document) => void exportPngSnapshot(document)
+          ? (document, capture) => void exportPngSnapshot(document, capture)
           : undefined
       }
       onExportPdfSnapshot={
         enableSnapshots
-          ? (document) => void exportPdfSnapshot(document)
+          ? (document, capture) => void exportPdfSnapshot(document, capture)
           : undefined
       }
-      onExportSvgSnapshot={enableSnapshots ? exportSnapshot : undefined}
+      onExportSvgSnapshot={
+        enableSnapshots
+          ? (document, capture) => void exportSnapshot(document, capture)
+          : undefined
+      }
       onImportDocument={(file) => void importDocument(file)}
       onRetryPersistence={() => autosaveRef.current?.retry()}
       persistenceNotice={importError ?? notice}

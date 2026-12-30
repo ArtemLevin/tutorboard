@@ -88,7 +88,51 @@
       return target.isContentEditable ||
         target.closest('textarea, select, [role="textbox"], [role="combobox"], [role="spinbutton"]') !== null;
     };
+    // The host ships a pinned rasterizer as text; load it only inside this
+    // opaque sandbox. No external scripts or additional CSP permissions.
+    let toPng;
+    if (typeof message.snapshotRenderer === "string" && message.snapshotRenderer.length <= 100000) {
+      const library = document.createElement("script");
+      library.textContent = message.snapshotRenderer;
+      document.head.appendChild(library);
+      toPng = window.htmlToImage?.toPng;
+      library.remove();
+    }
     document.open();
+    let capturing = false;
+    window.addEventListener("message", async (event) => {
+      const port = event.ports[0];
+      if (event.source !== window.parent || event.origin !== hostOrigin ||
+          event.data?.kind !== "tutorboard.html-widget.snapshot" || !port) return;
+      if (capturing || !toPng) {
+        port.postMessage(null);
+        port.close();
+        return;
+      }
+      capturing = true;
+      try {
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+        if (width <= 0 || height <= 0) throw new Error("Empty widget viewport");
+        const pixelRatio = Math.min(2, 1536 / Math.max(width, height));
+        // Snapshot the existing DOM/canvas, without restarting user code.
+        // Match the white iframe background and the current viewport size.
+        const root = document.documentElement;
+        const rootBackground = getComputedStyle(root).backgroundColor;
+        const bodyBackground = document.body && getComputedStyle(document.body).backgroundColor;
+        const backgroundColor = rootBackground !== "rgba(0, 0, 0, 0)"
+          ? rootBackground
+          : bodyBackground && bodyBackground !== "rgba(0, 0, 0, 0)" ? bodyBackground : "#ffffff";
+        const image = await toPng(root, { width, height, pixelRatio, backgroundColor });
+        port.postMessage(image.length <= 14 * 1024 * 1024 ? image : null);
+      } catch {
+        port.postMessage(null);
+      } finally {
+        capturing = false;
+        port.close();
+      }
+    });
+
     // document.open removes event listeners. Register after it and before
     // parsing user source, so pointer/keyboard controls remain independent.
     window.addEventListener("pointerup", (event) => {
