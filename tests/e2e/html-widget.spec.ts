@@ -651,6 +651,7 @@ test("@smoke exports separate live SVG and canvas widgets and keeps stopped sour
     };
   };
   const colors = matches.map(([, base64]) => {
+    if (base64 === undefined) throw new Error("Missing widget raster");
     const decoded = PNG.sync.read(Buffer.from(base64, "base64"));
     const center =
       4 *
